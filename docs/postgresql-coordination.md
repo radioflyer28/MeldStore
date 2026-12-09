@@ -1,5 +1,7 @@
 # PostgreSQL and S3 coordination
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 Current integrated status and tested limits: [PostgreSQL qualification](postgresql-verification.md).
 
 Task 2.4 implements identity binding and cooperative exclusion for one dedicated

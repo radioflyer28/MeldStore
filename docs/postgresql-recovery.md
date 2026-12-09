@@ -1,5 +1,7 @@
 # PostgreSQL whole-store backup and operator-assisted restore
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 Current integrated status and tested limits: [PostgreSQL qualification](postgresql-verification.md).
 
 PostgreSQL backups use a backend-tagged version-2 manifest, a native custom-format

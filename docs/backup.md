@@ -1,5 +1,7 @@
 # Offline backup, restore, and local transfer (S06)
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 S06 copies the **whole shared SQLite catalog** and all referenced ready payloads.
 Application tables, foreign keys, indexes, views, triggers, migration records,
 MeldStore schema/concurrency versions, encoding descriptors, and retirement

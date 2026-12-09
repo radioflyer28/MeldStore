@@ -1,5 +1,7 @@
 # Experimental PostgreSQL catalog connections
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 The unreleased `add-postgresql-metadata-support` change adds opt-in PostgreSQL
 metadata, application SQL, resumable migrations, single-host coordinator binding,
 verified offline SQLite cutover and native whole-store recovery. Deployment

@@ -14,49 +14,26 @@ MeldStore stores immutable local or S3-compatible payloads with user-defined
 SQL metadata schemas. Applications own their domain tables and relationships.
 The library has no caching policies and no built-in cUAS concepts.
 
-- [MVP specification](docs/mvp.md)
-- [Implementation plan](docs/implementation-plan.md)
-- [Public schema and transaction contracts](docs/contracts.md)
-- [Local file API and guarantees](docs/local-files.md)
-- [Persistent file export and copy workflows](docs/file-export.md)
-- [Metadata queries, guarded edits, and migrations](docs/metadata.md)
-- [Lifecycle, recovery, and exclusive maintenance](docs/lifecycle.md)
-- [Format handlers and dataframe compatibility](docs/handlers.md)
-- [Narwhals evaluation](docs/narwhals-evaluation.md)
-- [S05 verification evidence](docs/s05-verification.md)
-- [Offline backup, restore, and local transfer](docs/backup.md)
-- [S06 verification evidence](docs/s06-verification.md)
-- [SQLite settings, concurrency, and tuning](docs/sqlite.md)
-- [S06a verification evidence](docs/s06a-verification.md)
-- [MeldDB runtime and transaction adoption evidence](docs/melddb-runtime-contracts-verification.md)
-- [MeldDB application-owned SQL contract evidence](docs/melddb-application-owned-sql-contract-verification.md)
-- [MeldDB transaction-scoped bulk SQL adoption evidence](docs/melddb-transaction-scoped-bulk-sql-verification.md)
-- [Experimental PostgreSQL metadata](docs/postgresql.md)
-- [PostgreSQL coordination and external SQL participation](docs/postgresql-coordination.md)
-- [PostgreSQL metadata migrations](docs/postgresql-migrations.md)
-- [Offline SQLite to PostgreSQL cutover](docs/postgresql-transfer.md)
-- [PostgreSQL native backup and restore](docs/postgresql-recovery.md)
-- [PostgreSQL deployment qualification](docs/postgresql-verification.md)
-- [Representative workload harness and evidence limits](docs/representative-workloads.md)
-- [S3 configuration, recovery, backup, and offline transfer](docs/s3.md)
-- [S07 verification evidence](docs/s07-verification.md)
-- [Generic and separate SQL application examples](docs/consumers.md)
-- [S08 qualification evidence and release gates](docs/s08-verification.md)
-- [Release-candidate notes](CHANGELOG.md)
-- [0.1.0rc2 release notes](docs/prerelease-0.1.0rc2.md)
-- [MVP release checklist](docs/release.md)
-- [S09 export and packaging verification](docs/s09-verification.md)
-- [Contributor guidance](AGENTS.md)
+## Documentation
+
+Start at the [documentation index](docs/README.md), or choose a section:
+
+- [User Guide](docs/user-guide/README.md): installation and blob-storage workflows.
+- [API Reference](docs/api-reference/README.md): schemas, operations and guarantees.
+- [Contributor Guide](docs/contributor-guide/README.md): development, tests and releases.
+- [Historical Plans](docs/history/README.md): original designs and archived changes.
+- [Verification Evidence](docs/evidence/README.md): dated results and qualification limits.
 
 The import package is `meldstore`. Python 3.12+ is the initial target.
 MeldDB SQL and a direct SQLite adapter share the same relational schema.
 Default WAL mode requires a SQLite runtime containing the WAL-reset fix (normally
-3.51.3+); check SQLite's version, not only Python's. See the SQLite guide above
+3.51.3+); check SQLite's version, not only Python's. See the [SQLite guide](docs/sqlite.md)
 for supported backports and explicit rollback mode.
 Local and S3 storage use obstore. The released SQLite deployment uses a local
 catalog. Opt-in PostgreSQL metadata also permits a remote catalog;
-see its separate qualification record above. Both S3 deployments require one
-persistent coordination directory shared by every participant on a single host.
+see its [separate qualification record](docs/postgresql-verification.md). Both
+S3 deployments require one persistent coordination directory shared by every
+participant on a single host.
 On September 16, 2026, S07 acceptance was amended to permit a real Docker-local
 RustFS or Garage S3-compatible service. This does not establish AWS S3 support:
 AWS-specific qualification is deferred and remains unpassed.
@@ -100,7 +77,7 @@ with Catalog("catalog.sqlite", adapter="melddb") as catalog:
 Switch to `adapter="sqlite"` to use the same catalog without MeldDB APIs.
 Existing files are preserved byte-for-byte. `stat`/`find` query SQL without reading
 objects. Explicit `prepare_file`/`finalize`/`publish` compose blob creation with
-application SQL in one shared commit. See the API guide for retry semantics,
+application SQL in one shared commit. See the [local file API guide](docs/local-files.md) for retry semantics,
 temporary space requirements, and recovery limits. Do not manually populate or
 garbage-collect blob bookkeeping tables/objects.
 
@@ -109,6 +86,9 @@ Opt-in PostgreSQL connection selection and catalog SQL are documented in
 qualification and representative workload measurements have separate evidence records.
 
 ## Development
+
+See the [Contributor Guide](docs/contributor-guide/README.md) for setup,
+qualification workflows and cross-repository contracts.
 
 ```console
 uv sync --frozen --extra test
@@ -129,5 +109,5 @@ illustrative sketches in the MVP specification are not an API reference.
 
 MeldStore is licensed under [Apache-2.0](LICENSE). Dependencies retain their own
 licenses. The pinned MeldDB dependency is also Apache-2.0, approved separately
-by its owner. Dependency distribution remains a release gate; see the checklist.
+by its owner. Dependency distribution remains a release gate; see the [checklist](docs/release.md).
 The owner approved the `0.1.0rc2` GitHub prerelease; PyPI publication remains separate.

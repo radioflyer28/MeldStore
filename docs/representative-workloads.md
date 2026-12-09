@@ -1,5 +1,7 @@
 # Representative workload qualification
 
+[Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
+
 This development harness implements `qualify-postgresql-representative-workloads`.
 The full representative profile passed on all three adapters on 2026-11-13.
 See the verification record for measured results, topology limits and earlier

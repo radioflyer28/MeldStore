@@ -1,5 +1,7 @@
 # Application examples
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 These examples are for application authors composing blob storage with their
 own SQL relationships. They are independent applications, not built-in schemas
 or a required domain package. Use a fresh disposable catalog for each example.
