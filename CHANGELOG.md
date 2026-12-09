@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Expand repository agent guidance with project structure, validation and shared
+  contract responsibilities; add scoped documentation-maintenance rules.
+- Organize documentation into User Guide, API Reference and Contributor Guide,
+  with separate historical-plan and verification-evidence indexes. Existing topic
+  links remain valid. Start at the [documentation index](docs/README.md).
+
 ## 0.1.0rc3 — GitHub prerelease (2026-11-12)
 
 - Add opt-in PostgreSQL metadata through MeldDB's exact revision

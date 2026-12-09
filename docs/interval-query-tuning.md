@@ -1,5 +1,7 @@
 # Application-owned interval query tuning
 
+[Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
+
 This development tool compares SQL metadata only. It seeds synthetic catalog rows
 with no payload files. These catalogs are disposable experiment inputs, not usable
 blob stores. MeldStore installs no application interval indexes or tuning defaults.

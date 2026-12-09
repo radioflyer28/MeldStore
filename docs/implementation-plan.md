@@ -1,5 +1,7 @@
 # MeldStore MVP implementation plan
 
+[Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
+
 Current checkpoint (2026-11-14): S01-S09 are complete. PostgreSQL metadata and
 its provider prerequisites are implemented, synced and archived. GitHub prerelease
 [v0.1.0rc3](https://github.com/radioflyer28/MeldStore/releases/tag/v0.1.0rc3)

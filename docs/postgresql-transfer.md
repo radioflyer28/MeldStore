@@ -1,5 +1,7 @@
 # Offline SQLite to PostgreSQL cutover
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 Current integrated status and tested limits: [PostgreSQL qualification](postgresql-verification.md).
 
 `preflight_sqlite_to_postgres` and `transfer_sqlite_to_postgres` are explicit

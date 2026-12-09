@@ -1,5 +1,7 @@
 # S02: local file storage
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 S04 extends this baseline with [retirement, recovery, and exclusive maintenance](lifecycle.md).
 Its access protocol and commit-failure rules supersede the historical limits below.
 
