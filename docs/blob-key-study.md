@@ -1,7 +1,8 @@
 # Blob key study
 
 See the [measured results and recommendation](evidence/blob-keys-2026-12-15.md)
-for the completed three-round comparison.
+for the completed three-round comparison. The [released catalog controls](catalog-controls.md)
+exercise historical stores and backups separately from this metadata study.
 
 This development runner uses disposable SQL metadata only. No catalog created
 by the study contains usable payloads. A uses the format-1 installer. B and C
@@ -57,6 +58,22 @@ boundary checks match the interval study. Every link is reconciled by public ID.
 SQLite allocation uses page counts, plus dbstat where available, with separate
 WAL bytes. PostgreSQL uses database size and per-relation sizes. Its shared WAL
 cannot be attributed to one database.
+
+## Frozen study baseline
+
+The historical implementation is commit `38b841eaa6b1b70799c471e324285f90c8b4b2bd`.
+Use a clean, separate checkout at that revision for A/B/C measurements and
+its own frozen uv environment. The A installer and the DDL used to build
+B and C come from that checkout. Check `git rev-parse HEAD` before running
+the smoke commands below. Use a new output directory. For offline verification
+of the full report, pass the path to `report.json` in the evidence directory
+of the checkout that contains the published results. Keep `summary.json`
+beside it. The evidence was committed after the measured code.
+
+The development runner checks the installer and persisted marker so a new
+catalog format cannot silently replace the baseline. After the format break,
+run historical fixture tests from the measured checkout too. A new comparison
+of production format 2 needs its own results and provenance.
 
 ## Run and verify
 

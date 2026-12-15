@@ -2,8 +2,8 @@
 
 ## 1. Freeze historical controls
 
-- [ ] 1.1 Generate synthetic format 1 catalogs and whole-store backups with the pinned release writer before changing installers. Verify legacy file rows, encoded records and application links on SQLite and PostgreSQL 17 with RustFS under the historical writer. Document provenance and how to add future versions.
-- [ ] 1.2 Isolate the historical key-study baseline from changing installers. Verify the original report offline and run the A/B/C smoke profile with the historical implementation. Document its reproducible revision.
+- [x] 1.1 Generate synthetic format 1 catalogs and whole-store backups with the pinned release writer before changing installers. Verify legacy file rows, encoded records and application links on SQLite and PostgreSQL 17 with RustFS under the historical writer. Document provenance and how to add future versions.
+- [x] 1.2 Isolate the historical key-study baseline from changing installers. Verify the original report offline and run the A/B/C smoke profile with the historical implementation. Document its reproducible revision.
 
 ## 2. Introduce format 2 as the only supported layout
 

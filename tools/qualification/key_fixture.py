@@ -193,6 +193,10 @@ class Layout:
         return ",".join([self.b] * n)
 
     def install(self, links=True):
+        require(
+            installation.FORMAT_VERSION == 1,
+            "Historical A/B/C study requires format 1. Run at the revision in docs/blob-key-study.md",
+        )
         with self.db.transaction() as tx:
             if self.layout == "A":
                 self.db.install_schema(SCHEMA, tx=tx)
@@ -202,6 +206,10 @@ class Layout:
                 lifecycle.install_schema(SCHEMA, tx)
             else:
                 experimental(tx, self.pg)
+            require(
+                tx.sql("SELECT singleton,version FROM ms_format") == [{"singleton": 1, "version": 1}],
+                "Historical fixture did not install the format 1 marker",
+            )
             if links:
                 tx.sql(DDL[0])
                 sql = DDL[1].replace("ms_blobs(id)", f"ms_blobs({self.app})")

@@ -13,6 +13,17 @@ from tools.qualification.key_fixture import (
 )
 
 
+@pytest.mark.parametrize("layout", list("ABC"))
+def test_new_installer_cannot_redefine_a_historical_treatment(tmp_path, monkeypatch, layout):
+    from meldstore import installation
+
+    monkeypatch.setattr(installation, "FORMAT_VERSION", 2)
+    with Catalog(tmp_path / "control.db", adapter="sqlite") as db:
+        with pytest.raises(ValueError, match="Historical A/B/C study requires format 1"):
+            Layout(db, layout).install()
+        assert not db.sql("SELECT name FROM sqlite_master WHERE name='ms_format'")
+
+
 def test_schedule():
     full = schedule(PROFILES["full"])
     assert len(full) == 54 and full == schedule(PROFILES["full"])

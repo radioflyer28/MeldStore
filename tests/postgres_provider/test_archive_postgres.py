@@ -19,20 +19,44 @@ from meldstore import (
     ValidationError,
     restore_postgres_backup,
 )
+from tools.qualification.catalog_controls import create_control
 
 
 @pytest.fixture
-def tools_for(provider_environment):
+def archive_connection(provider_environment):
     container = os.environ.get('MELDSTORE_PG_CONTAINER')
     assert container, 'Native archive tests require the disposable PostgreSQL Docker lab'
 
-    def tools(dsn):
+    def connection(dsn):
         internal = provider_environment.driver.conninfo.make_conninfo(dsn, host='127.0.0.1', port=5432)
         env = ('PGHOST', 'PGPORT', 'PGUSER', 'PGPASSWORD', 'PGDATABASE', 'PGCONNECT_TIMEOUT')
         prefix = ('docker', 'exec', '-i', *(v for name in env for v in ('--env', name)), container)
-        return PostgresArchiveTools(internal, prefix=prefix)
+        return dict(internal=internal, prefix=prefix)
+
+    return connection
+
+
+@pytest.fixture
+def tools_for(archive_connection):
+    def tools(dsn):
+        options = archive_connection(dsn)
+        return PostgresArchiveTools(options["internal"], prefix=options["prefix"])
 
     return tools
+
+
+def test_released_format_one_archive(tmp_path, request, archive_connection):
+    dsn = request.getfixturevalue('database')
+    storage, options = request.getfixturevalue('remote')
+    create_control(tmp_path, postgres={
+        "dsn": dsn, "root": str(storage.root), "options": options,
+        **archive_connection(dsn),
+    })
+    archive = tmp_path / "archive"
+    manifest = json.loads((archive / "manifest.json").read_text(encoding="utf-8"))
+    # Version 2 describes the archive envelope, even with the old catalog.
+    assert manifest["version"] == 2 and manifest["catalog_backend"] == "postgresql"
+    assert (archive / "catalog.pgcustom").read_bytes().startswith(b"PGDMP")
 
 
 @pytest.fixture
