@@ -29,7 +29,7 @@ DDL = {
             ON UPDATE RESTRICT ON DELETE RESTRICT
     )""",
     "ms_objects": """CREATE TABLE ms_objects (
-        blob_id TEXT NOT NULL PRIMARY KEY REFERENCES ms_blobs(id) ON UPDATE RESTRICT ON DELETE RESTRICT,
+        blob_row_id INTEGER NOT NULL UNIQUE REFERENCES ms_blobs(row_id) ON UPDATE RESTRICT ON DELETE RESTRICT,
         token TEXT NOT NULL UNIQUE REFERENCES ms_prepared(token) ON UPDATE RESTRICT ON DELETE RESTRICT
     )""",
     "ms_prepared_immutable": """CREATE TRIGGER ms_prepared_immutable BEFORE UPDATE ON ms_prepared
@@ -47,9 +47,9 @@ def guard(schema, *, evolved=False):
     sql = f"""CREATE TRIGGER {q(name)} BEFORE UPDATE OF state ON ms_blobs
         WHEN NEW.schema_name={_literal(schema.name)} AND NEW.state='ready'
         AND (NOT EXISTS (SELECT 1 FROM {q(schema.table_name)} m
-            WHERE m.id=NEW.id AND m.schema_version=NEW.schema_version)
+            WHERE m.ms_blob_row_id=NEW.row_id AND m.id=NEW.id AND m.schema_version=NEW.schema_version)
         OR NOT EXISTS (SELECT 1 FROM ms_objects o JOIN ms_prepared p ON o.token=p.token
-            WHERE o.blob_id=NEW.id AND p.schema_name=NEW.schema_name
+            WHERE o.blob_row_id=NEW.row_id AND p.schema_name=NEW.schema_name
                 AND p.schema_version{"<=" if evolved else "="}NEW.schema_version))
         BEGIN SELECT RAISE(ABORT, 'blob is not ready for publication'); END"""
     return name, sql

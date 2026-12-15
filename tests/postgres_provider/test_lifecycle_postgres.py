@@ -58,8 +58,14 @@ def test_remote_bytes_files_export_references_retirement(deployment, tmp_path):
         with pytest.raises(ConstraintError):
             store.delete('bytes', expected_version=1)
         assert store.stat('bytes') == record
+        catalog.sql("CREATE TABLE app_local(ref BIGINT REFERENCES ms_blobs(row_id) ON DELETE RESTRICT)")
+        catalog.sql("INSERT INTO app_local SELECT row_id FROM ms_blobs WHERE id='bytes'")
+        catalog.sql("DELETE FROM app_ref WHERE id='bytes'")
+        with pytest.raises(ConstraintError):
+            store.delete('bytes', expected_version=1)
+        assert store.stat('bytes') == record
         with catalog.transaction() as tx:
-            tx.sql("DELETE FROM app_ref WHERE id='bytes'")
+            tx.sql("DELETE FROM app_local")
             store.delete('bytes', expected_version=1, tx=tx)
         with pytest.raises(NotFoundError):
             store.stat('bytes')
@@ -81,11 +87,16 @@ def test_bulk_failure_rolls_back_publication_and_application_rows(deployment):
         store = Store(catalog, storage)
         prepared = store.prepare(b'bulk', schema=schema, handler='bytes')
         catalog.sql('CREATE TABLE app_ref(id TEXT PRIMARY KEY REFERENCES ms_blobs(id))')
-        with pytest.raises(ConstraintError):
+        catalog.sql("CREATE TABLE app_local(ref BIGINT REFERENCES ms_blobs(row_id))")
+        with pytest.raises(TransactionError):
             with catalog.transaction() as tx:
                 store.finalize(prepared, tx=tx, schema=schema, metadata={}, id='bulk')
+                key = tx.sql("SELECT row_id FROM ms_blobs WHERE id=%s", ("bulk",))[0]["row_id"]
+                tx.sql("INSERT INTO app_ref VALUES(%s)", ("bulk",))
                 store.publish('bulk', tx=tx)
-                tx.sql_many('INSERT INTO app_ref VALUES(%s)', [('bulk',), ('missing',)])
+                with pytest.raises(ConstraintError):
+                    tx.sql_many('INSERT INTO app_local VALUES(%s)', [(key,), (key + 1,)])
+        assert catalog.sql('SELECT * FROM app_local', write=False) == []
         assert catalog.sql('SELECT * FROM app_ref', write=False) == []
         assert store.resolve('bulk', prepared=prepared, schema=schema, metadata={})['outcome'] == 'prepared'
         with catalog.transaction() as tx:
@@ -176,6 +187,8 @@ def test_lost_commit_response_quarantines_and_reopens(deployment, monkeypatch, o
             with catalog.transaction() as tx:
                 if operation == 'publish':
                     store.finalize(prepared, tx=tx, schema=schema, metadata={}, id='uncertain')
+                    tx.sql("CREATE TABLE app_commit(ref BIGINT REFERENCES ms_blobs(row_id))")
+                    tx.sql("INSERT INTO app_commit SELECT row_id FROM ms_blobs WHERE id='uncertain'")
                     store.publish('uncertain', tx=tx)
                 else:
                     store.delete('uncertain', expected_version=1, tx=tx)
@@ -187,6 +200,9 @@ def test_lost_commit_response_quarantines_and_reopens(deployment, monkeypatch, o
         assert resolved['outcome'] == ('ready' if operation == 'publish' else 'retired')
         if operation == 'publish':
             assert store.get('uncertain') == b'unknown'
+            assert catalog.sql("SELECT id FROM app_commit JOIN ms_blobs ON ref=row_id") == [
+                {"id": "uncertain"}
+            ]
             with pytest.raises(ConflictError):
                 store.queue_orphans([prepared.object_key])
         else:

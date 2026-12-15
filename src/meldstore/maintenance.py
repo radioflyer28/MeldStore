@@ -40,7 +40,7 @@ def reconcile(store, *, verify=False, max_entries=10000):
         bind = for_transaction(tx).bind
         lifecycle.verify(tx)
         prepared = tx.sql(
-            f"SELECT p.*,o.blob_id,b.state AS blob_state FROM ms_prepared p LEFT JOIN ms_objects o ON o.token=p.token LEFT JOIN ms_blobs b ON b.id=o.blob_id WHERE p.storage_id={bind} LIMIT {bind}",
+            f"SELECT p.*,b.id AS blob_id,b.state AS blob_state FROM ms_prepared p LEFT JOIN ms_objects o ON o.token=p.token LEFT JOIN ms_blobs b ON b.row_id=o.blob_row_id WHERE p.storage_id={bind} LIMIT {bind}",
             (store.storage.storage_id, max_entries + 1),
         )
         garbage = tx.sql(

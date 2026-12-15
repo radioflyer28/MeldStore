@@ -2,6 +2,7 @@
 
 import builtins
 import traceback
+from contextlib import nullcontext
 
 import pytest
 
@@ -77,6 +78,16 @@ def test_provider_connection_error_redacts_dsn_and_traceback(monkeypatch):
     assert 'private-host' not in str(caught.value)
 
 
+class EmptyNamespace:
+    def transaction(self, *, write):
+        assert write is False
+        return nullcontext(self)
+
+    def sql(self, statement, params):
+        assert "pg_catalog.pg_class" in statement
+        return []
+
+
 def test_open_close_does_not_install_schema_or_store_credentials(monkeypatch):
     pytest.importorskip("psycopg")
     import melddb
@@ -84,7 +95,7 @@ def test_open_close_does_not_install_schema_or_store_credentials(monkeypatch):
 
     calls = []
 
-    class Provider:
+    class Provider(EmptyNamespace):
         def close(self):
             calls.append("closed")
 
@@ -114,7 +125,7 @@ def test_close_failure_is_redacted(monkeypatch):
 
     from meldstore import TransactionError
 
-    class Provider:
+    class Provider(EmptyNamespace):
         def close(self):
             raise ConnectionError("synthetic-secret-in-close")
 

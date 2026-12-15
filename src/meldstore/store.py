@@ -243,23 +243,24 @@ class Store:
                 if existing["token"] != prepared.token or existing["metadata"] != values:
                     raise ConflictError("Blob ID already identifies a different operation")
                 return existing
-            if tx.sql(f"SELECT blob_id FROM ms_objects WHERE token={bind}", (prepared.token,)):
+            if tx.sql(f"SELECT blob_row_id FROM ms_objects WHERE token={bind}", (prepared.token,)):
                 raise ConflictError("Prepared token is already associated with another blob")
             tx.sql(
                 f"INSERT INTO ms_blobs (id, schema_name, schema_version) VALUES ({bind}, {bind}, {bind})",
                 (id, schema.name, schema.version),
             )
             dialect = for_transaction(tx)
-            columns = ["id", "schema_version", *values]
+            row_id = tx.sql(f"SELECT row_id FROM ms_blobs WHERE id={bind}", (id,))[0]["row_id"]
+            columns = ["id", "ms_blob_row_id", "schema_version", *values]
             tx.sql(
                 f"INSERT INTO {dialect.quote(dialect.table(schema))} ("
                 + ",".join(dialect.quote(n) for n in columns)
                 + ") VALUES ("
                 + ",".join(for_transaction(tx).bind for _ in columns)
                 + ")",
-                (id, schema.version, *values.values()),
+                (id, row_id, schema.version, *values.values()),
             )
-            tx.sql(f"INSERT INTO ms_objects VALUES ({bind}, {bind})", (id, prepared.token))
+            tx.sql(f"INSERT INTO ms_objects VALUES ({bind}, {bind})", (row_id, prepared.token))
             return self._record(id, tx, ready_only=False)
 
     def publish(self, id, *, tx):
@@ -282,7 +283,7 @@ class Store:
             "SELECT b.*, p.token, p.storage_id, p.object_key, p.byte_size, p.digest, "
             "p.hash_algorithm, p.handler_id, p.handler_version, "
             "p.schema_name AS prepared_schema_name, p.schema_version AS prepared_schema_version "
-            "FROM ms_blobs b LEFT JOIN ms_objects o ON b.id=o.blob_id "
+            "FROM ms_blobs b LEFT JOIN ms_objects o ON b.row_id=o.blob_row_id "
             f"LEFT JOIN ms_prepared p ON o.token=p.token WHERE b.id={bind}"
             + (" AND b.state='ready'" if ready_only else ""),
             (id,),
@@ -299,7 +300,11 @@ class Store:
         ):
             raise IntegrityError("Blob object association is missing or inconsistent")
         table = dialect.table(BlobSchema(record["schema_name"], {}))
-        metadata = tx.sql(f"SELECT * FROM {dialect.quote(table)} WHERE id={bind}", (id,))
+        local_key = record.pop("row_id")
+        metadata = tx.sql(
+            f"SELECT * FROM {dialect.quote(table)} WHERE ms_blob_row_id={bind} AND id={bind}",
+            (local_key, id),
+        )
         if not metadata:
             raise IntegrityError("Blob metadata is missing")
         fields = metadata[0]
@@ -340,12 +345,13 @@ class Store:
                 "SELECT b.*, p.token, p.storage_id, p.object_key, p.byte_size, p.digest, "
                 "p.hash_algorithm, p.handler_id, p.handler_version, "
                 "p.schema_name AS prepared_schema_name, p.schema_version AS prepared_schema_version"
-                + size_column + " FROM ms_blobs b LEFT JOIN ms_objects o ON b.id=o.blob_id "
+                + size_column + " FROM ms_blobs b LEFT JOIN ms_objects o ON b.row_id=o.blob_row_id "
                 "LEFT JOIN ms_prepared p ON o.token=p.token"
                 + encoding_join + f" WHERE b.id IN ({placeholders}) AND b.state='ready'", chunk
             )}
             fields = {row["id"]: row for row in tx.sql(
-                f"SELECT * FROM {table} WHERE id IN ({placeholders})", chunk
+                f"SELECT * FROM {table} WHERE ms_blob_row_id IN ({placeholders})",
+                tuple(records[i]["row_id"] if i in records else None for i in chunk),
             )}
             for group, encoded in encodings.batches(tx, chunk, records, installed=has_encodings):
                 for id in group:
@@ -363,6 +369,8 @@ class Store:
                     if id not in fields:
                         raise IntegrityError("Blob metadata is missing")
                     values = fields[id]
+                    if values["ms_blob_row_id"] != record.pop("row_id"):
+                        raise IntegrityError("Blob metadata identity is inconsistent")
                     if values["schema_version"] != record["schema_version"]:
                         raise IntegrityError("Blob metadata version is inconsistent")
                     record["version"] = values["version"]

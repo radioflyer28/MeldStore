@@ -131,7 +131,13 @@ def _entries(tx, storage_id, max_entries):
         from .postgres_extensions import GC_INDEX
 
         verify(tx, [GC_INDEX])
-    if tx.sql('SELECT * FROM ms_format') != [{'singleton': 1, 'version': 1}] or tx.sql(
+    # Read allocator state without consuming an identity in a read-only snapshot.
+    if tx.sql("""SELECT 1 FROM ms_blobs_row_id_seq
+                 WHERE last_value::numeric + is_called::int <=
+                       (SELECT max(row_id) FROM ms_blobs)
+                    OR last_value::numeric + is_called::int > 9223372036854775807"""):
+        raise IntegrityError('Unsafe PostgreSQL registry identity allocation')
+    if tx.sql('SELECT * FROM ms_format') != [{'singleton': 1, 'version': 2}] or tx.sql(
         'SELECT version FROM ms_payload_format'
     ) != [{'version': 1}]:
         raise IntegrityError('Unsupported PostgreSQL catalog format')
@@ -155,7 +161,7 @@ def _entries(tx, storage_id, max_entries):
         raise IntegrityError('Archive requires one bound logical storage root')
     if tx.sql('SELECT o.token FROM ms_objects o JOIN ms_gc g ON g.token=o.token LIMIT 1'):
         raise IntegrityError('Live payload is queued for cleanup')
-    if tx.sql("""SELECT b.id FROM ms_blobs b JOIN ms_objects o ON o.blob_id=b.id
+    if tx.sql("""SELECT b.id FROM ms_blobs b JOIN ms_objects o ON o.blob_row_id=b.row_id
         JOIN ms_prepared p ON p.token=o.token WHERE p.schema_name!=b.schema_name
         OR p.schema_version>b.schema_version LIMIT 1"""):
         raise IntegrityError('Payload schema association differs')
@@ -183,12 +189,12 @@ def _entries(tx, storage_id, max_entries):
         for values_row in values:
             for field_name, field in schema.fields.items():
                 field.from_sql(values_row[field_name])
-        if tx.sql(f"""SELECT b.id FROM ms_blobs b LEFT JOIN {name} m ON m.id=b.id
+        if tx.sql(f"""SELECT b.id FROM ms_blobs b LEFT JOIN {name} m ON m.ms_blob_row_id=b.row_id AND m.id=b.id
                 WHERE b.schema_name=%s AND (m.id IS NULL OR m.schema_version!=b.schema_version)
                 LIMIT 1""", (schema.name,)):
             raise IntegrityError('Missing or inconsistent blob metadata')
     entries = tx.sql('''SELECT b.id,p.token,p.storage_id,p.object_key,p.byte_size,p.digest
-        FROM ms_blobs b LEFT JOIN ms_objects o ON o.blob_id=b.id
+        FROM ms_blobs b LEFT JOIN ms_objects o ON o.blob_row_id=b.row_id
         LEFT JOIN ms_prepared p ON p.token=o.token ORDER BY b.id LIMIT %s''', (max_entries + 1,))
     if len(entries) > max_entries:
         raise ValidationError('Object count exceeds max_entries')
@@ -240,7 +246,7 @@ def backup(store, destination, *, application, tools, max_entries=10000):
     payloads = LocalStorage._replica(destination / 'storage', store.storage.storage_id)
     artifacts._copy_payloads(store.storage, payloads, entries, 'postgres_backup_object')
     manifest = {
-        'format': 'meldstore-backup', 'version': 2, 'catalog_backend': 'postgresql',
+        'format': 'meldstore-backup', 'version': 2, 'catalog_format': 2, 'catalog_backend': 'postgresql',
         'archive_format': 'custom', 'hash_algorithm': 'xxh3_128',
         'created_at': datetime.now(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z'),
         'application': application, 'storage_id': store.storage.storage_id,
@@ -270,7 +276,9 @@ def _manifest(source, max_entries):
 
     try:
         value = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=distinct)
-        if set(value) != {'format', 'version', 'catalog_backend', 'archive_format', 'hash_algorithm',
+        if not isinstance(value, dict) or type(value.get('catalog_format')) is not int or value['catalog_format'] != 2:
+            raise IntegrityError('Unsupported backup catalog format. Expected format 2')
+        if set(value) != {'format', 'version', 'catalog_format', 'catalog_backend', 'archive_format', 'hash_algorithm',
                           'created_at', 'application', 'storage_id', 'catalog_id', 'catalog',
                           'identity', 'objects', 'sql_inventory', 'server_version', 'tools'}:
             raise ValueError

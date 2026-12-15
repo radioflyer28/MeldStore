@@ -68,12 +68,12 @@ def seed(catalog, schema, id, **values):
             (id, schema.name),
         )
         tx.sql(
-            f"INSERT INTO {d.quote(d.table(schema))}(id,"
+            f"INSERT INTO {d.quote(d.table(schema))}(ms_blob_row_id,id,"
             + ",".join(d.quote(n) for n in values)
-            + ") VALUES("
+            + f") VALUES((SELECT row_id FROM ms_blobs WHERE id={b}),"
             + ",".join(b for _ in range(len(values) + 1))
             + ")",
-            (id, *values.values()),
+            (id, id, *values.values()),
         )
 
 
@@ -231,8 +231,8 @@ def test_quoted_and_long_schema_names(catalog):
                 (name, name),
             )
             tx.sql(
-                f"INSERT INTO {d.quote(table)}(id,{d.quote(field)}) VALUES({d.bind},{d.bind})",
-                (name, "question? percent%s quote'"),
+                f"INSERT INTO {d.quote(table)}(ms_blob_row_id,id,{d.quote(field)}) VALUES((SELECT row_id FROM ms_blobs WHERE id={d.bind}),{d.bind},{d.bind})",
+                (name, name, "question? percent%s quote'"),
             )
         assert find(catalog, schema, where={field: "question? percent%s quote'"})[0]["id"] == name
 
@@ -373,8 +373,8 @@ def test_encoding_and_retirement_sql_guards(catalog, schema):
             f"INSERT INTO ms_blobs(id,schema_name,schema_version) VALUES('one',{b},1)",
             (schema.name,),
         )
-        tx.sql(f"INSERT INTO {d.quote(d.table(schema))}(id,label) VALUES('one','a')")
-        tx.sql("INSERT INTO ms_objects VALUES('one','token')")
+        tx.sql(f"INSERT INTO {d.quote(d.table(schema))}(ms_blob_row_id,id,label) SELECT row_id,id,'a' FROM ms_blobs WHERE id='one'")
+        tx.sql("INSERT INTO ms_objects SELECT row_id,'token' FROM ms_blobs WHERE id='one'")
         tx.sql("UPDATE ms_blobs SET state='ready' WHERE id='one'")
     name = schema.table_name_for(catalog.adapter)
     for statement in [
@@ -454,8 +454,34 @@ def test_postgres_index_uniqueness_and_insert_version(pg):
                 tx.sql(
                     "INSERT INTO ms_blobs(id,schema_name,schema_version) VALUES('two','unique',1)"
                 )
-                tx.sql(f"INSERT INTO \"{name}\"(id,label,version) VALUES('two','b',2)")
+                tx.sql(f"INSERT INTO \"{name}\"(ms_blob_row_id,id,label,version) SELECT row_id,id,'b',2 FROM ms_blobs WHERE id='two'")
         assert catalog.sql("SELECT id FROM ms_blobs") == [{"id": "one"}]
+
+
+@pytest.mark.parametrize("change", ["INCREMENT BY 2", "MAXVALUE 1000"])
+def test_registry_identity_rollback_and_sequence_drift(pg, schema, change):
+    with Catalog.connect_postgres(pg.dsn) as db:
+        db.install_schema(schema)
+        with pytest.raises(RuntimeError):
+            with db.transaction() as tx:
+                tx.sql("INSERT INTO ms_blobs(id,schema_name,schema_version) VALUES('first',%s,1)",
+                       (schema.name,))
+                raise RuntimeError("abort")
+        seed(db, schema, "second")
+        key = db.sql("SELECT row_id FROM ms_blobs WHERE id=%s", ("second",))[0]["row_id"]
+        assert key > 1
+        db.sql("CREATE TABLE app_refs (link BIGINT REFERENCES ms_blobs(row_id), "
+               "public TEXT REFERENCES ms_blobs(id))")
+        with db.transaction() as tx:
+            tx.sql_many("INSERT INTO app_refs VALUES(%s,%s)", [(key, "second")] * 2)
+        assert db.sql("SELECT count(*) AS n FROM app_refs JOIN ms_blobs ON link=row_id AND public=id") == [{"n": 2}]
+        with pytest.raises(ConstraintError):
+            db.sql("UPDATE ms_blobs SET row_id=DEFAULT")
+        db.sql("ALTER SEQUENCE ms_blobs_row_id_seq " + change)
+        with pytest.raises(SchemaConflictError):
+            db.install_schema(schema)
+    with pytest.raises(SchemaConflictError):
+        Catalog.connect_postgres(pg.dsn)
 
 
 def test_postgres_maximum_field_name(pg):
@@ -468,7 +494,7 @@ def test_postgres_maximum_field_name(pg):
                 "INSERT INTO ms_blobs(id,schema_name,schema_version,state) "
                 "VALUES('one','maxfield',1,'ready')"
             )
-            tx.sql(f"INSERT INTO \"{name}\"(id,\"{field}\") VALUES('one','valid')")
+            tx.sql(f"INSERT INTO \"{name}\"(ms_blob_row_id,id,\"{field}\") SELECT row_id,id,'valid' FROM ms_blobs WHERE id='one'")
         assert find(catalog, schema, where={field: "valid"})[0]["metadata"] == {field: "valid"}
 
 
@@ -522,9 +548,9 @@ def test_store_metadata_methods_with_sql_only_storage_stub(pg, schema, monkeypat
                 (schema.name,),
             )
             tx.sql(
-                f"INSERT INTO \"{schema.table_name_for('postgres')}\"(id,label) VALUES('one','a')"
+                f"INSERT INTO \"{schema.table_name_for('postgres')}\"(ms_blob_row_id,id,label) SELECT row_id,id,'a' FROM ms_blobs WHERE id='one'"
             )
-            tx.sql("INSERT INTO ms_objects VALUES('one','token')")
+            tx.sql("INSERT INTO ms_objects SELECT row_id,'token' FROM ms_blobs WHERE id='one'")
             tx.sql("UPDATE ms_blobs SET state='ready'")
         original = store.stat("one")
         assert original["handler_id"] == "example.format"

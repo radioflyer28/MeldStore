@@ -5,6 +5,15 @@ uncertain-outcome inspection, and cross-process maintenance exclusion. All
 metadata relationships remain ordinary SQL. No caching, graph/document APIs,
 new payload codecs, or S3 behavior is introduced.
 
+## Format 2 identity
+
+Resolve [local integer references](contracts.md) by public ID inside the
+same transaction as finalize and publish. A failed link invalidates that
+scope, including earlier bulk rows. After a lost response close the handle,
+reopen and inspect by public ID. Release both integer and text references
+before retiring a blob. Tombstones and cleanup retain the public ID and
+object coordinates so reuse of a local key cannot redirect cleanup.
+
 ## Upgrade and access boundary
 
 `Store.install_schema(schema)` now installs the additive lifecycle extension for

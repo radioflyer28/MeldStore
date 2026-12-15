@@ -211,8 +211,8 @@ class FindChecks:
             b = d.bind
             tx.sql(f"INSERT INTO ms_blobs(id,schema_name,schema_version) VALUES({b},{b},1)",
                    ("unpublished", schema.name))
-            tx.sql(f"INSERT INTO {d.quote(d.table(schema))}(id,label) VALUES({b},{b})",
-                   ("unpublished", "a"))
+            tx.sql(f"INSERT INTO {d.quote(d.table(schema))}(id,ms_blob_row_id,label) SELECT id,row_id,{b} FROM ms_blobs WHERE id={b}",
+                   ("a", "unpublished"))
         assert [r["id"] for r in store.find(schema=schema)] == [record_id(0), record_id(1)]
 
     def test_evolution_projects_requested_version_and_keeps_old_preparation(self, harness):

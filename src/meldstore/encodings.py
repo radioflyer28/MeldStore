@@ -118,7 +118,8 @@ def batches(tx, ids, records, *, installed):
             f"CASE WHEN {descriptor_size(tx)} <= {_BATCH_BYTES} "
             "THEN e.descriptor END AS descriptor "
             "FROM ms_encodings e JOIN ms_objects o ON e.token=o.token "
-            f"WHERE o.blob_id IN ({placeholders})", group
+            f"WHERE o.blob_row_id IN ({placeholders})",
+            tuple(records[i]["row_id"] if i in records else None for i in group),
         )}
         yield group, rows
 

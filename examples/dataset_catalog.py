@@ -12,14 +12,20 @@ SCHEMA = BlobSchema("dataset", {"title": Text(required=True), "category": Text()
                     indexes=(Index("category"),), handlers=("file", "bytes"))
 
 
+def link(tx, public_id):
+    # Resolve inside the publication transaction, including on each retry.
+    (blob,) = tx.sql("SELECT row_id FROM ms_blobs WHERE id=?", (public_id,))
+    tx.sql("INSERT INTO collection_members VALUES(?,?)", ("reference", blob["row_id"]))
+
+
 def exercise(store, directory):
     """Populate a fresh catalog; no cUAS imports or optional format dependencies."""
     store.install_schema(SCHEMA)
     store.catalog.sql("CREATE TABLE collections(id TEXT PRIMARY KEY NOT NULL)")
     store.catalog.sql("""CREATE TABLE collection_members(
         collection_id TEXT NOT NULL REFERENCES collections(id),
-        blob_id TEXT NOT NULL REFERENCES ms_blobs(id) ON DELETE RESTRICT,
-        PRIMARY KEY(collection_id,blob_id))""")
+        blob_row_id INTEGER NOT NULL REFERENCES ms_blobs(row_id) ON DELETE RESTRICT,
+        PRIMARY KEY(collection_id,blob_row_id))""")
     path = Path(directory) / "document.txt"
     path.write_bytes(b"example document\n")
     prepared = store.prepare_file(path, schema=SCHEMA)
@@ -27,10 +33,10 @@ def exercise(store, directory):
         store.finalize(prepared, schema=SCHEMA,
                        metadata={"title": "Document", "category": "manual"}, id="document", tx=tx)
         tx.sql("INSERT INTO collections VALUES(?)", ("reference",))
-        tx.sql("INSERT INTO collection_members VALUES(?,?)", ("reference", "document"))
+        link(tx, "document")
         store.publish("document", tx=tx)
     selected = store.catalog.sql("""SELECT b.id FROM ms_blobs b
-        JOIN collection_members m ON m.blob_id=b.id
+        JOIN collection_members m ON m.blob_row_id=b.row_id
         WHERE m.collection_id=? AND b.state='ready' ORDER BY b.id""", ("reference",), write=False)
     record = store.update_metadata("document", schema=SCHEMA, changes={"title": "Annotated"},
                                    expected_version=1)
@@ -54,7 +60,7 @@ def exercise_formats(store):
         token = store.prepare(value, schema=schema, handler=handler)
         with store.catalog.transaction() as tx:
             store.finalize(token, schema=schema, metadata={"title": id}, id=id, tx=tx)
-            tx.sql("INSERT INTO collection_members VALUES(?,?)", ("reference", id))
+            link(tx, id)
             store.publish(id, tx=tx)
     np.testing.assert_array_equal(store.get("array"), values["array"][0])
     assert store.get("table").equals(values["table"][0])

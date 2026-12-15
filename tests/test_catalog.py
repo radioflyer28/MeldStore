@@ -52,8 +52,8 @@ def seed(tx, schema, blob_id="one"):
         (blob_id, schema.name),
     )
     tx.sql(
-        f"INSERT INTO {q(schema.table_name)} (id, label, source) VALUES (?, ?, ?)",
-        (blob_id, "first", "original"),
+        f"INSERT INTO {q(schema.table_name)} (id, ms_blob_row_id, label, source) SELECT id, row_id, ?, ? FROM ms_blobs WHERE id=?",
+        ("first", "original", blob_id),
     )
 
 
@@ -109,7 +109,7 @@ def test_quoted_identifiers_and_injection(catalog):
     assert catalog.install_schema(schema) == table
     with catalog.transaction() as tx:
         tx.sql("INSERT INTO ms_blobs (id, schema_name, schema_version) VALUES ('a', ?, 1)", (name,))
-        tx.sql(f"INSERT INTO {q(table)} (id, {q(column)}) VALUES ('a', ?)", ("bound'value",))
+        tx.sql(f"INSERT INTO {q(table)} (id, ms_blob_row_id, {q(column)}) SELECT id, row_id, ? FROM ms_blobs WHERE id='a'", ("bound'value",))
         assert tx.sql(f"SELECT {q(column)} FROM {q(table)}") == [{column: "bound'value"}]
 
 
@@ -392,7 +392,7 @@ def test_sql_field_constraints(catalog, column, value):
     catalog.install_schema(schema)
     with catalog.transaction() as tx:
         tx.sql("INSERT INTO ms_blobs (id, schema_name, schema_version) VALUES ('a', 'typed', 1)")
-        tx.sql(f"INSERT INTO {q(schema.table_name)} (id, label) VALUES ('a', 'label')")
+        tx.sql(f"INSERT INTO {q(schema.table_name)} (id, ms_blob_row_id, label) SELECT id,row_id,'label' FROM ms_blobs WHERE id='a'")
     with pytest.raises(ConstraintError):
         catalog.sql(f"UPDATE {q(schema.table_name)} SET {q(column)}=?, version=version+1", (value,))
 
@@ -407,11 +407,11 @@ def test_unique_index_and_cross_schema_reference(catalog, schema):
                 "INSERT INTO ms_blobs (id, schema_name, schema_version) VALUES (?, 'one', 1)",
                 (blob_id,),
             )
-        tx.sql(f"INSERT INTO {q(one.table_name)} (id, label) VALUES ('a', 'same')")
+        tx.sql(f"INSERT INTO {q(one.table_name)} (id, ms_blob_row_id, label) SELECT id,row_id,'same' FROM ms_blobs WHERE id='a'")
     with pytest.raises(ConstraintError):
-        catalog.sql(f"INSERT INTO {q(one.table_name)} (id, label) VALUES ('b', 'same')")
+        catalog.sql(f"INSERT INTO {q(one.table_name)} (id, ms_blob_row_id, label) SELECT id,row_id,'same' FROM ms_blobs WHERE id='b'")
     with pytest.raises(ConstraintError):
-        catalog.sql(f"INSERT INTO {q(schema.table_name)} (id, label) VALUES ('b', 'wrong schema')")
+        catalog.sql(f"INSERT INTO {q(schema.table_name)} (id, ms_blob_row_id, label) SELECT id,row_id,'wrong schema' FROM ms_blobs WHERE id='b'")
 
 
 def test_interrupt_rolls_back_and_expires_handle(catalog):

@@ -1,5 +1,12 @@
 # PostgreSQL whole-store backup and operator-assisted restore
 
+**Catalog format 2 only.** Archive envelope version 2 alone does not identify
+the catalog layout. Require `catalog_format: 2` and a successful structural
+check of the restored registry and its owned identity sequence. Restore
+preserves integer and text links. Confirm both targets in the application
+verification callback. Unsafe allocator state blocks readiness. Keep the
+source unchanged and use a fresh isolated destination for each attempt.
+
 Current integrated status and tested limits: [PostgreSQL qualification](postgresql-verification.md).
 
 PostgreSQL backups use a backend-tagged version-2 manifest, a native custom-format

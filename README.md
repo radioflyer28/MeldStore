@@ -3,6 +3,16 @@
 Generic blob storage with relational metadata, built around MeldDB, obstore,
 and XXH3-128 verification.
 
+**Breaking change on the development branch.** Start with a fresh format 2
+catalog and storage location. This code refuses format 1 catalogs and backups.
+Keep the [matching release](docs/catalog-controls.md) for isolated old copies.
+There is no upgrade or downgrade path.
+
+Public blob IDs remain strings. Supply your own or let MeldStore generate a UUID.
+For local SQL relationships use [explicit integer keys](docs/contracts.md)
+as shown in the [dataset example](examples/dataset_catalog.py). Use
+`REFERENCES ms_blobs(id)` for portable text IDs. Always name the column.
+
 Status: S01-S09, including S06a, implemented and verified on Windows/Linux.
 Version `0.1.0rc3` is the current published GitHub prerelease; it is not a PyPI release.
 See [0.1.0rc3 release notes](docs/prerelease-0.1.0rc3.md) for PostgreSQL metadata and recovery.

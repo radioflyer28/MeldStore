@@ -237,8 +237,8 @@ dependency chain explicitly. MeldStore verifies restored child table definitions
 FK signatures, library objects, and foreign-key consistency; application data
 preservation and additional objects remain the hook author's responsibility.
 Hooks run only on initial upgrade, not normal resume. Hook errors roll back the
-upgrade. Prefer FKs to `ms_blobs(id)` plus joins for ordinary domain relationships;
-these need no hooks. Custom constraint redesign is a separate application
+upgrade. Ordinary relationships to `ms_blobs(row_id)` or `ms_blobs(id)`
+need no hooks. Custom constraint redesign is a separate application
 migration, not something inferred by MeldStore.
 
 ## Qualification limits
