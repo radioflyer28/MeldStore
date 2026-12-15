@@ -2,7 +2,7 @@
 
 ## Why
 
-Applications with many links per blob repeat public IDs in every relationship and index. In the [key study](../../../docs/evidence/blob-keys-2026-12-15.md), integer links reduced total space for 300,000 UUID-based links by 27.8% on SQLite and 12.6% on PostgreSQL, while changing only internal joins saved little in this workload and timings varied.
+Applications with many links per blob repeat public IDs in every relationship and index. In the [key study](../../../../docs/evidence/blob-keys-2026-12-15.md), integer links reduced total space for 300,000 UUID-based links by 27.8% on SQLite and 12.6% on PostgreSQL, while changing only internal joins saved little in this workload and timings varied.
 
 ## What Changes
 

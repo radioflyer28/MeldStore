@@ -2,7 +2,7 @@
 
 ## Context
 
-[The proposal](proposal.md) explains the decision to support integer relationships. Format 1 uses a text registry primary key, text metadata keys and text object links. Both SQLite adapters share installation SQL. PostgreSQL verifies a separate native layout. Backup, restore, provider qualification and the key study currently depend on format 1. The [study](../../../docs/evidence/blob-keys-2026-12-15.md) measured synthetic metadata, with mixed timing results. Its fixture DDL lacks production format markers and recovery coverage.
+[The proposal](proposal.md) explains the decision to support integer relationships. Format 1 uses a text registry primary key, text metadata keys and text object links. Both SQLite adapters share installation SQL. PostgreSQL verifies a separate native layout. Backup, restore, provider qualification and the key study currently depend on format 1. The [study](../../../../docs/evidence/blob-keys-2026-12-15.md) measured synthetic metadata, with mixed timing results. Its fixture DDL lacks production format markers and recovery coverage.
 
 ## Goals / Non-Goals
 
