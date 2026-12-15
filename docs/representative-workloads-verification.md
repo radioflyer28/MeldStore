@@ -1,5 +1,52 @@
 # Representative workload verification
 
+## December 15, 2026 rerun
+
+The corrected runner passed all **103 operations** in **2 h 36 min 26 s** on
+Windows 11 with PostgreSQL 17.11, RustFS and one persistent single-host
+coordinator. The [full report](evidence/representative-workloads-2026-12-15.json)
+records clean MeldStore revision `cb8baf1fb14af542405770a6337df70afcb06132`
+and MeldDB revision `01e27441d7512f85663c8a86986429d62a69bff9`. The regenerated
+[corpus manifest](evidence/representative-corpus-2026-11-13.json) matched every
+November entry, including the sizes and XXH3-128 hashes of all 100 files.
+Each adapter used 20,038,514,268 payload bytes and 300,000 application relationships.
+
+| Adapter | Operations passed | Total (s) | Import (s) | Backup (s) | Restore (s) | PostgreSQL cutover (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct SQLite | 35 | 3,328.5 | 355.5 | 244.1 | 723.2 | 679.7 |
+| MeldDB SQLite | 35 | 3,493.7 | 436.6 | 269.1 | 808.9 | 635.4 |
+| MeldDB PostgreSQL | 33 | 2,170.3 | 407.8 | 259.6 | 841.7 | N/A |
+
+All adapters passed the complete query, batch and 1/2/4-client matrices,
+publication rollback and recovery, migration reopen/resume, backup interruption,
+restore verification and rejection of corrupt archives and occupied targets.
+Both SQLite sources also passed transfer to PostgreSQL and destination checks.
+Totals include verification outside timed operations. Only the SQLite adapters
+perform cutover. The November and December timings come from separate runs with
+different code and do not isolate the effect of any single change.
+
+~~~powershell
+uv run --frozen --extra test --extra arrow --extra postgres --group postgres-test python tools/qualify_representative.py --profile representative --keep-awake --seconds 21600 --request-timeout-seconds 300 --output .qualification/representative-corrected-2026-12-15
+~~~
+
+Use a fresh output directory for each invocation. The November 20 attempt lost
+execution continuity during direct SQLite restore. December used fresh data and
+services. The largest heartbeat gap was 1.020 s against the 30 s limit. Requests
+used zero retries. Psycopg repeated its JSON closure warning. This run did not
+investigate a potential long-term leak or qualify AWS, full-scale Linux or
+multiple coordinating hosts.
+
+After the runner passed, a separate local verifier initially used the incorrect
+303,000-row figure from the guide. Both runs recorded **302,000** for preflight
+and transfer, matching `300,000 + 10 × 100 + 1,000`. Correcting the verifier
+required no change to the runner, limits or measured results. The recheck
+confirmed the operation matrices, budgets, all 50 source fingerprints, dependency
+provenance, absence of both containers and all three volumes, and a fresh read
+of every source file including hashes and row order. The December report's
+XXH3-128 digest is `a70484b7d6ae38d6644851bc47509384`.
+
+## Original November 13, 2026 run
+
 Completed 2026-11-13: all three adapters passed the full representative profile.
 This qualifies the recorded Windows 11 / Docker Desktop / PostgreSQL 17.11 /
 RustFS deployment with one persistent single-host coordinator. It does not qualify
@@ -46,7 +93,7 @@ shared-publication rollback, 1/2/4 independent clients, uncertain-publication
 reopen/inspection, migration dry-run and durable interruption/resume, interrupted
 backup, full backup/restore, corruption refusal and occupied-destination refusal.
 Both SQLite adapters also passed full PostgreSQL cutover under an explicit
-303,000-row ceiling. Source and destination payloads were verified in full.
+302,000-row ceiling. Source and destination payloads were verified in full.
 
 Times are seconds; import throughput is decimal MB/s including integrity work.
 Restore includes verifying every restored payload. Cutover destination verification
@@ -247,8 +294,8 @@ progress after reopening. RustFS credentials are supplied through the environmen
 
 The corrected runner passed the three-adapter smoke and its targeted failure
 regressions. The 20.04 GB report records the earlier runner and its original
-source fingerprints. Repeating all strengthened correctness checks at 20 GB
-remains pending.
+source fingerprints. The December 15 rerun above passed the strengthened
+checks at full scale.
 
 
 ## Separate interval metadata follow-up
@@ -259,5 +306,5 @@ measured reads and 648 insertion/rollback trials. See the
 [verification](interval-query-verification.md) and [measured guidance](interval-query-results.md).
 The three-session report includes explicit interrupted-prefix recovery and later
 owned cleanup; cross-session timing limitations are disclosed. No payload data was
-used, and no storage or provider contract changed. The corrected 20.04 GB payload
-rerun described above remains pending; metadata evidence does not satisfy it.
+used, and no storage or provider contract changed. The separate December 15 run above
+provides the full payload evidence.

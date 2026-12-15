@@ -357,8 +357,9 @@ completed treatments; all sessions and later cleanup are audited. Start-first
 covering is a promising broad-read SQLite candidate with space/write costs;
 PostgreSQL gains were mixed. See [measured guidance](interval-query-results.md)
 and [verification](interval-query-verification.md). No core index defaults,
-provider pin or shared-contract changes were introduced. This does not complete
-the corrected full-payload 20.04 GB rerun, which remains pending.
+provider pin or shared-contract changes were introduced. The separate [December 15 payload
+rerun](representative-workloads-verification.md) passed all 103 operations on
+the corrected runner with 20.04 GB of generated Parquet data.
 
 Remaining follow-ups from the measured workload:
 
