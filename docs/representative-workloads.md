@@ -1,9 +1,9 @@
 # Representative workload qualification
 
 This development harness implements `qualify-postgresql-representative-workloads`.
-The full representative profile passed on all three adapters on 2026-11-13.
-See the verification record for measured results, topology limits and earlier
-failed attempts; smoke remains a separate correctness qualification.
+The corrected representative profile passed on all three adapters on 2026-12-15.
+See the [verification record](representative-workloads-verification.md) for
+measured results, topology limits and the original November run.
 
 Use uv with the locked test, Arrow and PostgreSQL extras:
 
@@ -159,8 +159,9 @@ The cutover phases pass explicit limits derived from the declared workload:
 `max_entries = file_count` and
 `max_rows = relationship_count + 10 * file_count + 1000`. The bounded allowance
 includes blob descriptors, schema/migration state and configuration rows. The
-100-file profile therefore permits at most 303,000 total metadata rows; it does
-not inherit the public transfer API's 100,000-row default or disable that guard.
+100-file profile therefore permits at most 302,000 total metadata rows.
+Both preflight and transfer use this explicit limit in place of the public
+transfer API's 100,000-row default.
 Reports record both limits for preflight and transfer. Separate opt-in live tests
 exercise 300,000 relationships with small payloads on both SQLite adapters; those
 tests are regression evidence, never a substitute for representative file sizes.
