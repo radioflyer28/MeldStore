@@ -3,6 +3,19 @@
 Generic blob storage with relational metadata, built around MeldDB, obstore,
 and XXH3-128 verification.
 
+**Breaking change on the development branch.** Start with a fresh format 2
+catalog and storage location. This code refuses format 1 catalogs and backups.
+Keep the [matching release](docs/catalog-controls.md) for isolated old copies.
+There is no upgrade or downgrade path.
+
+Public blob IDs remain strings. Supply your own or let MeldStore generate a UUID.
+For local SQL relationships use [explicit integer keys](docs/contracts.md)
+as shown in the [dataset example](examples/dataset_catalog.py). Use
+`REFERENCES ms_blobs(id)` for portable text IDs. Always name the column.
+
+See [format 2 qualification](docs/format-2-verification.md) and the
+[production layout comparison](docs/evidence/catalog-formats-2026-12-15.md).
+
 Status: S01-S09, including S06a, implemented and verified on Windows/Linux.
 Version `0.1.0rc3` is the current published GitHub prerelease; it is not a PyPI release.
 See [0.1.0rc3 release notes](docs/prerelease-0.1.0rc3.md) for PostgreSQL metadata and recovery.
@@ -38,6 +51,7 @@ The library has no caching policies and no built-in cUAS concepts.
 - [PostgreSQL native backup and restore](docs/postgresql-recovery.md)
 - [PostgreSQL deployment qualification](docs/postgresql-verification.md)
 - [Representative workload harness and evidence limits](docs/representative-workloads.md)
+- [Integer blob key study](docs/blob-key-study.md) and [measured results](docs/evidence/blob-keys-2026-12-15.md)
 - [S3 configuration, recovery, backup, and offline transfer](docs/s3.md)
 - [S07 verification evidence](docs/s07-verification.md)
 - [Generic and separate SQL application examples](docs/consumers.md)

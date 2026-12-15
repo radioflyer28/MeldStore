@@ -1,14 +1,14 @@
-"""Transactional format-1 installation; explicit evolution lives in migrations."""
+"""Transactional format-2 installation; explicit evolution lives in migrations."""
 
 from .errors import SchemaConflictError, ValidationError
 from .schema import BlobSchema
 from .schema import quote_identifier as q
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 CORE = {
-    "ms_format": """CREATE TABLE ms_format (
+    "ms_format": f"""CREATE TABLE ms_format (
         singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
-        version INTEGER NOT NULL CHECK (version = 1)
+        version INTEGER NOT NULL CHECK (version = {FORMAT_VERSION})
     )""",
     "ms_schemas": """CREATE TABLE ms_schemas (
         name TEXT NOT NULL,
@@ -18,17 +18,19 @@ CORE = {
         PRIMARY KEY (name, version)
     )""",
     "ms_blobs": """CREATE TABLE ms_blobs (
-        id TEXT NOT NULL PRIMARY KEY CHECK (typeof(id) = 'text' AND length(id) > 0),
+        row_id INTEGER PRIMARY KEY,
+        id TEXT NOT NULL UNIQUE CHECK (typeof(id) = 'text' AND length(id) > 0),
         schema_name TEXT NOT NULL,
         schema_version INTEGER NOT NULL,
         state TEXT NOT NULL DEFAULT 'publishing'
             CHECK (state IN ('publishing', 'ready', 'pending_delete')),
         UNIQUE (id, schema_name, schema_version),
+        UNIQUE (row_id, id, schema_name, schema_version),
         FOREIGN KEY (schema_name, schema_version) REFERENCES ms_schemas(name, version)
             ON UPDATE RESTRICT ON DELETE RESTRICT
     )""",
     "ms_blob_identity": """CREATE TRIGGER ms_blob_identity BEFORE UPDATE ON ms_blobs
-        WHEN NEW.id IS NOT OLD.id OR NEW.schema_name IS NOT OLD.schema_name
+        WHEN NEW.row_id IS NOT OLD.row_id OR NEW.id IS NOT OLD.id OR NEW.schema_name IS NOT OLD.schema_name
         BEGIN SELECT RAISE(ABORT, 'blob identity is immutable'); END""",
 }
 
@@ -77,6 +79,7 @@ def _schema_objects(schema):
     table = q(name)
     columns = [
         '"id" TEXT NOT NULL PRIMARY KEY',
+        '"ms_blob_row_id" INTEGER NOT NULL UNIQUE',
         f'"schema_name" TEXT NOT NULL DEFAULT {_literal(schema.name)} '
         f'CHECK ("schema_name" = {_literal(schema.name)})',
         '"schema_version" INTEGER NOT NULL DEFAULT 1 CHECK ("schema_version" = 1)',
@@ -85,12 +88,12 @@ def _schema_objects(schema):
     ]
     columns.extend(_column(n, spec) for n, spec in schema.fields.items())
     columns.append(
-        'FOREIGN KEY ("id", "schema_name", "schema_version") '
-        "REFERENCES ms_blobs(id, schema_name, schema_version) "
+        'FOREIGN KEY ("ms_blob_row_id", "id", "schema_name", "schema_version") '
+        "REFERENCES ms_blobs(row_id, id, schema_name, schema_version) "
         "ON UPDATE RESTRICT ON DELETE RESTRICT"
     )
     result = {name: f"CREATE TABLE {table} (" + ", ".join(columns) + ")"}
-    immutable = ["id", "schema_name", "schema_version"] + [
+    immutable = ["ms_blob_row_id", "id", "schema_name", "schema_version"] + [
         n for n, spec in schema.fields.items() if spec.immutable
     ]
     predicate = " OR ".join(f"NEW.{q(n)} IS NOT OLD.{q(n)}" for n in immutable)
@@ -111,6 +114,70 @@ def _schema_objects(schema):
             + ")"
         )
     return result
+
+
+def verify_installed(tx, objects):
+    """Check enrolled SQL and guards without adopting or repairing any object."""
+    from . import encodings, lifecycle, migrations, payload_catalog
+    from .dialect import for_transaction
+
+    pg = for_transaction(tx).postgres
+    names = set(objects)
+    if pg:
+        from . import postgres_extensions as extensions
+        from . import postgres_migrations, postgres_schema
+
+        # Detect missing groups even if all their live objects have been dropped.
+        names.update(r["name"] for r in tx.sql("SELECT name FROM ms_pg_layout"))
+
+        groups = (extensions.LIFECYCLE, extensions.ENCODING, postgres_migrations.DDL,
+                  extensions.PAYLOAD)
+
+        def installed(group):
+            return any(obj.name in names for obj in group)
+
+        def verify_group(group):
+            postgres_schema.verify(tx, group)
+    else:
+        groups = (lifecycle.DDL, encodings.DDL, migrations.DDL, payload_catalog.DDL)
+
+        def installed(group):
+            return not names.isdisjoint(group)
+
+        def verify_group(group):
+            _verify(objects, group)
+
+    retirement, encoding, migration, payload = groups
+    if installed(retirement):
+        lifecycle.verify(tx)
+    if installed(encoding):
+        encodings.verify(tx)
+    if installed(migration):
+        verify_group(migration)
+
+    enrolled = set()
+    if installed(payload):
+        verify_group(payload)
+        if tx.sql("SELECT version FROM ms_payload_format") != [{"version": 1}]:
+            raise SchemaConflictError("Unsupported payload extension version")
+        enrolled = {r["schema_name"] for r in tx.sql(
+            "SELECT DISTINCT schema_name FROM ms_payload_schemas"
+        )}
+
+    for row in tx.sql("SELECT DISTINCT name FROM ms_schemas"):
+        name = row["name"]
+        evolved = migrations.evolved(tx, name)
+        if pg or evolved:
+            migrations.verify(tx, name)
+        else:
+            _verify(objects, _schema_objects(migrations.declarations(tx, name)[0]))
+        if name in enrolled:
+            schema = BlobSchema(name, {})
+            if pg:
+                postgres_schema.verify(tx, extensions.publication_guard(schema, evolved=evolved))
+            else:
+                guard, sql = payload_catalog.guard(schema, evolved=evolved)
+                _verify(objects, {guard: sql})
 
 
 def install(schema, tx):

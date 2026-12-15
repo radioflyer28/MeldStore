@@ -1,3 +1,4 @@
 # Qualification checksums refer to exact bytes, including line endings.
 docs/evidence/interval-*.json -text whitespace=cr-at-eol
 docs/evidence/representative-workloads-2026-12-15.json -text whitespace=cr-at-eol
+docs/evidence/blob-keys-2026-12-15/*.json -text whitespace=cr-at-eol

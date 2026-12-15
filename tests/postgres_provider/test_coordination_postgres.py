@@ -165,8 +165,8 @@ def test_verified_remote_reader_holds_gate_until_exit(bound, tmp_path):
                    ('reader', storage.storage_id, key, size, digest, 'xxh3_128', 'file', 1, 'data', 1))
             tx.sql("INSERT INTO ms_blobs(id,schema_name,schema_version) VALUES('reader','data',1)")
             table = BlobSchema('data', {}).table_name_for('postgres')
-            tx.sql(f"INSERT INTO {table}(id) VALUES('reader')")
-            tx.sql("INSERT INTO ms_objects VALUES('reader','reader')")
+            tx.sql(f"INSERT INTO {table}(id,ms_blob_row_id) SELECT id,row_id FROM ms_blobs WHERE id='reader'")
+            tx.sql("INSERT INTO ms_objects SELECT row_id,'reader' FROM ms_blobs WHERE id='reader'")
             tx.sql("UPDATE ms_blobs SET state='ready' WHERE id='reader'")
         with store.materialize('reader') as path:
             assert path.read_bytes() == source.read_bytes()

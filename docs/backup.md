@@ -1,5 +1,13 @@
 # Offline backup, restore, and local transfer (S06)
 
+**Catalog format 2 only.** A complete manifest records `catalog_format`
+separately from the archive envelope version. Restore refuses older artifacts.
+Keep their matching release and original files. A same-backend restore
+preserves registry key pairs, user fields, application foreign keys and
+retirement history. Inspect both columns with
+`SELECT row_id, id FROM ms_blobs ORDER BY id` before switching clients.
+Verify the next publication on an isolated recovery copy.
+
 S06 copies the **whole shared SQLite catalog** and all referenced ready payloads.
 Application tables, foreign keys, indexes, views, triggers, migration records,
 MeldStore schema/concurrency versions, encoding descriptors, and retirement
@@ -58,7 +66,7 @@ coordinates the payload and manifest itself. It does not call or substitute
 MeldDB's managed logical export: that separate upstream format intentionally
 excludes external tables and cannot restore a complete MeldStore catalog.
 
-## Artifact format 1
+## SQLite artifact envelope version 1 for catalog format 2
 
 ```text
 run-001/

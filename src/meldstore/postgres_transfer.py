@@ -2,8 +2,8 @@
 
 import json
 import math
-from collections import defaultdict
-from dataclasses import dataclass
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Callable
@@ -31,6 +31,8 @@ class TableTransfer:
     target: str
     fields: dict[str, Field]
     transform: Callable | None = None
+    blob_references: dict[str, str] = field(default_factory=dict)
+    verification_columns: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,115 @@ def _application_objects(tx):
         UNION ALL SELECT t.tgname,'trigger' FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
         WHERE c.relnamespace=current_schema()::regnamespace AND NOT t.tgisinternal""")
     return {r['name']: r['kind'] for r in rows if not r['name'].startswith('ms_')}
+
+
+def _source_links(tx, mapping, metadata_tables):
+    """Require explicit column targets. Never guess from an integer's value."""
+    links = mapping.blob_references
+    verify = mapping.verification_columns
+    if not isinstance(links, dict) or not isinstance(verify, tuple):
+        raise ValidationError("Invalid reference declaration")
+    if any(not isinstance(c, str) for c in (*links, *links.values(), *verify)):
+        raise ValidationError("Reference columns must be names")
+    if len(set(links.values())) != len(links) or len(set(verify)) != len(verify):
+        raise ValidationError("Duplicate reference or verification column")
+    columns = {r["name"].lower(): r["name"] for r in tx.sql(
+        "SELECT name FROM pragma_table_info(?)", (mapping.source,)
+    )}
+    required = set()
+    targets = []
+    for fk in tx.sql("SELECT * FROM pragma_foreign_key_list(?)", (mapping.source,)):
+        table = fk["table"].lower()
+        if table != "ms_blobs" and table not in metadata_tables:
+            continue
+        if fk["to"] is None:
+            raise ValidationError("Name the referenced column explicitly before transfer")
+        column = columns[fk["from"].lower()]
+        target = fk["to"].lower()
+        if table == "ms_blobs" and target == "row_id":
+            required.add(column)
+        elif target == "ms_blob_row_id":
+            raise ValidationError("Use the documented registry integer target")
+        targets.append((fk["id"], links.get(column, column), metadata_tables.get(table, table), target))
+    if set(links) != required or any(
+        name not in mapping.fields or mapping.fields[name].kind != "int64"
+        for name in links.values()
+    ):
+        raise ValidationError("Declare every integer registry link exactly once")
+    if links and (not verify or any(c not in mapping.fields for c in verify)):
+        raise ValidationError("Integer links need application verification columns")
+    if any(c not in mapping.fields for _, c, _, _ in targets):
+        raise ValidationError("Missing target reference field")
+    return targets
+
+
+def _link_signatures(links):
+    """Compare whole constraints, independent of backend IDs and column order."""
+    groups = defaultdict(list)
+    for constraint, column, table, target in links:
+        groups[constraint].append((column, table, target))
+    return Counter(tuple(sorted(pairs)) for pairs in groups.values())
+
+
+def _target_links(tx, name):
+    return tx.sql("""SELECT f.oid AS fk, a.attname AS col, p.relname AS parent, b.attname AS target
+        FROM pg_catalog.pg_constraint f
+        JOIN pg_catalog.pg_class t ON t.oid=f.conrelid
+        JOIN pg_catalog.pg_class p ON p.oid=f.confrelid
+        CROSS JOIN LATERAL unnest(f.conkey, f.confkey) AS pair(child, parent)
+        JOIN pg_catalog.pg_attribute a ON a.attrelid=t.oid AND a.attnum=pair.child
+        JOIN pg_catalog.pg_attribute b ON b.attrelid=p.oid AND b.attnum=pair.parent
+        WHERE f.contype='f' AND t.relnamespace=current_schema()::regnamespace
+          AND p.relnamespace=t.relnamespace AND t.relname=%s AND f.convalidated
+          AND (p.relname='ms_blobs' OR left(p.relname,8)='ms_data_' OR left(p.relname,5)='ms_h_')""", (name,))
+
+
+def _registry_map(source, destination):
+    old = {row["row_id"]: row["id"] for row in source}
+    new = {row["id"]: row["row_id"] for row in destination}
+    if (len(old) != len(source) or len(new) != len(destination)
+            or len(set(new.values())) != len(new) or len(old) != len(new)
+            or set(old.values()) != set(new)):
+        raise IntegrityError("Registry mapping is not one-to-one")
+    return {key: new[public] for key, public in old.items()}
+
+
+def _translate_rows(rows, columns, keys):
+    if not columns:
+        return rows
+    output = []
+    for original in rows:
+        row = dict(original)
+        for column in columns:
+            key = row[column]
+            if key is not None:
+                if type(key) is not int or key not in keys:
+                    raise IntegrityError("Unresolved local blob reference")
+                row[column] = keys[key]
+        output.append(row)
+    return output
+
+
+def _reconcile(tx, source_ids, destination_ids, name, rows, columns, local):
+    """Compare projections with multiplicity, including nullable and repeated links."""
+    if not columns:
+        return
+    projection = ",".join(POSTGRES.quote(c) for c in columns)
+    actual = tx.sql(f"SELECT {projection} FROM {POSTGRES.quote(name)} LIMIT %s", (len(rows) + 1,))
+
+    def values(data, public_ids):
+        # Compare the two catalogs independently of the forward translation.
+        def public(column, value):
+            if column not in local or value is None:
+                return value
+            if value not in public_ids:
+                raise IntegrityError("Unresolved transferred relationship")
+            return public_ids[value]
+
+        return Counter(tuple(public(c, r[c]) for c in columns) for r in data)
+
+    if values(actual, destination_ids) != values(rows, source_ids):
+        raise IntegrityError("Transferred relationship differs from its source identity")
 
 
 def _plan(snapshot, storage_id, manifest, max_entries, max_rows):
@@ -174,6 +285,10 @@ def _plan(snapshot, storage_id, manifest, max_entries, max_rows):
         if len({m.target for m in mappings}) != len(mappings):
             raise ValidationError('Application table targets must be distinct')
         app_rows = []
+        metadata_tables = {v[-1].table_name.lower(): POSTGRES.table(v[-1])
+                           for v in by_name.values()}
+        references = {}
+        projections = {}
         for mapping in mappings:
             if not isinstance(mapping, TableTransfer) or manifest.target_objects.get(mapping.target) != 'table':
                 raise ValidationError('Missing declared target table')
@@ -181,6 +296,10 @@ def _plan(snapshot, storage_id, manifest, max_entries, max_rows):
                 raise ValidationError('Table mapping requires explicit target scalar fields')
             for name in mapping.fields:
                 POSTGRES.quote(identifier(name))
+            references[mapping.target] = _source_links(tx, mapping, metadata_tables)
+            projections[mapping.target] = tuple(dict.fromkeys((
+                *mapping.verification_columns, *mapping.fields,
+            )))
             data = tx.sql(f'SELECT * FROM {artifacts._sql_name(mapping.source)} LIMIT ?', (budget + 1,))
             budget -= len(data)
             if budget < 0:
@@ -190,10 +309,18 @@ def _plan(snapshot, storage_id, manifest, max_entries, max_rows):
                 value = mapping.transform(dict(row)) if mapping.transform else row
                 if not isinstance(value, dict) or set(value) != set(mapping.fields):
                     raise ValidationError('Application row mapping must produce exact target fields')
+                for original, target in mapping.blob_references.items():
+                    if value[target] != row[original]:
+                        raise ValidationError("Transforms must preserve source integer links")
+                for _, column, _, target_column in references[mapping.target]:
+                    if target_column == "id" and value[column] != row[column]:
+                        raise ValidationError("Transforms must preserve public links")
                 converted.append({name: _portable(field.normalize(field.from_sql(value[name])))
                                   for name, field in mapping.fields.items()})
             app_rows.append((mapping.target, converted))
-    return dict(objects=objects, rows=rows, app_rows=app_rows, entries=entries, application=application)
+    return dict(objects=objects, rows=rows, app_rows=app_rows, entries=entries,
+                application=application, references=references, projections=projections,
+                metadata_tables=set(metadata_tables.values()))
 
 
 def _insert(tx, name, rows):
@@ -213,9 +340,27 @@ def _load(tx, plan, manifest):
             tx.sql(obj.sql.replace('%', '%%'))
     # Tables are listed in dependency order. Guards are installed after restoring
     # original versions/states, never disabled on an admitted existing store.
+    keys = {}
+    owned = []
     for obj in objects:
-        if obj.kind == 'table' and obj.name != 'ms_pg_layout':
-            _insert(tx, obj.name, plan['rows'].get(obj.name, []))
+        if obj.kind != 'table' or obj.name == 'ms_pg_layout':
+            continue
+        rows = plan['rows'].get(obj.name, [])
+        if obj.name == "ms_blobs":
+            # Rebuild independently in each transaction. No dependence on allocation order.
+            _insert(tx, obj.name, [{k: v for k, v in r.items() if k != "row_id"}
+                                   for r in sorted(rows, key=lambda r: r["id"], reverse=True)])
+            keys = _registry_map(rows, tx.sql("SELECT row_id,id FROM ms_blobs LIMIT %s",
+                                              (len(rows) + 1,)))
+            continue
+        if obj.name == "ms_objects":
+            owned.append((obj.name, rows, ("blob_row_id", "token"), ("blob_row_id",)))
+            rows = _translate_rows(rows, ("blob_row_id",), keys)
+        elif obj.name in plan["metadata_tables"]:
+            owned.append((obj.name, rows, ("id", "ms_blob_row_id", "version", "schema_version"),
+                          ("ms_blob_row_id",)))
+            rows = _translate_rows(rows, ("ms_blob_row_id",), keys)
+        _insert(tx, obj.name, rows)
     for obj in objects:
         if obj.kind != 'table':
             tx.sql(obj.sql.replace('%', '%%'))
@@ -224,8 +369,17 @@ def _load(tx, plan, manifest):
                (obj.name, obj.sql, json.dumps(inspect(tx, obj), sort_keys=True)))
     for sql in manifest.ddl:
         tx.sql(sql)
+    checks = []
     for name, rows in plan['app_rows']:
-        _insert(tx, name, rows)
+        refs = plan["references"][name]
+        targets = [(r["fk"], r["col"], r["parent"], r["target"]) for r in _target_links(tx, name)]
+        if _link_signatures(targets) != _link_signatures(refs):
+            raise ValidationError("Target blob foreign keys differ from source declarations")
+        local = tuple({c for _, c, table, target in refs
+                       if table == "ms_blobs" and target == "row_id"})
+        if refs:
+            checks.append((name, rows, plan["projections"][name], local))
+        _insert(tx, name, _translate_rows(rows, local, keys))
         if tx.sql(f'SELECT COUNT(*) AS n FROM {POSTGRES.quote(name)}') != [{'n': len(rows)}]:
             raise IntegrityError('Application transfer row count differs')
     actual = _application_objects(tx)
@@ -236,6 +390,14 @@ def _load(tx, plan, manifest):
     if manifest.verify(tx) is not True:
         raise IntegrityError('Application verification must explicitly return True')
     tx.validate_constraints()
+    source = plan["rows"]["ms_blobs"]
+    destination = tx.sql("SELECT row_id,id FROM ms_blobs LIMIT %s", (len(source) + 1,))
+    if _registry_map(source, destination) != keys:
+        raise IntegrityError("Destination registry changed during application import")
+    source_ids = {r["row_id"]: r["id"] for r in source}
+    destination_ids = {r["row_id"]: r["id"] for r in destination}
+    for check in owned + checks:
+        _reconcile(tx, source_ids, destination_ids, *check)
 
 
 def preflight_sqlite_to_postgres(store, dsn, *, manifest, max_entries=10000, max_rows=100000):

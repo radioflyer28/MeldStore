@@ -76,6 +76,21 @@ def observe_sql(monkeypatch, catalog, callback):
 
 
 class FindChecks:
+    def test_tied_user_row_id_across_batches(self, harness, monkeypatch):
+        from tools.qualification import find_fixture
+
+        base = find_fixture.find_schema()
+        schema = BlobSchema(base.name, {**base.fields, "row_id": Text()}, handlers=base.handlers)
+        monkeypatch.setattr(find_fixture, "metadata_values",
+                            lambda i: {**metadata_values(i), "row_id": "same"})
+        store, _ = setup_find(harness, schema=schema, count=300, encoding="mixed")
+        order = (Order("row_id"),)
+        first = store.find(schema=schema, order_by=order, limit=257)
+        after = store.cursor(first[-1], schema=schema, order_by=order)
+        rest = store.find(schema=schema, order_by=order, after=after, limit=257)
+        assert [r["id"] for r in first + rest] == [record_id(i) for i in range(300)]
+        assert all("row_id" not in r and r["metadata"]["row_id"] == "same" for r in first + rest)
+
     @pytest.mark.parametrize("count", [0, 1, 100, 255, 256, 257, 1000])
     def test_page_bounds_and_independent_scalar_parity(self, harness, count):
         store, schema = setup_find(harness, count=count, encoding="mixed")
@@ -211,8 +226,8 @@ class FindChecks:
             b = d.bind
             tx.sql(f"INSERT INTO ms_blobs(id,schema_name,schema_version) VALUES({b},{b},1)",
                    ("unpublished", schema.name))
-            tx.sql(f"INSERT INTO {d.quote(d.table(schema))}(id,label) VALUES({b},{b})",
-                   ("unpublished", "a"))
+            tx.sql(f"INSERT INTO {d.quote(d.table(schema))}(id,ms_blob_row_id,label) SELECT id,row_id,{b} FROM ms_blobs WHERE id={b}",
+                   ("a", "unpublished"))
         assert [r["id"] for r in store.find(schema=schema)] == [record_id(0), record_id(1)]
 
     def test_evolution_projects_requested_version_and_keeps_old_preparation(self, harness):

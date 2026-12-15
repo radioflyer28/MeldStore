@@ -21,6 +21,7 @@ from meldstore import (
 source = transfer_fixtures.source
 manifest = transfer_fixtures.manifest
 s3_options = transfer_fixtures.s3_options
+archive_connection = archive_fixtures.archive_connection
 tools_for = archive_fixtures.tools_for
 
 

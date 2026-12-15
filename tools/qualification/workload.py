@@ -181,7 +181,9 @@ def rollback_publication(store, manifest, corpus, metrics):
             raise AssertionError('Invalid relationship committed')
         with store.catalog.transaction(write=False) as tx:
             metadata_table = for_transaction(tx).table(SCHEMA)
-            for table, column in (('ms_blobs', 'id'), ('ms_objects', 'blob_id'),
+            require(not tx.sql(f'SELECT 1 FROM ms_objects WHERE token={b}', (prepared.token,)),
+                    'Object link survived rollback')
+            for table, column in (('ms_blobs', 'id'),
                                   (metadata_table, 'id')):
                 require(not tx.sql(f'SELECT 1 FROM "{table}" WHERE {column}={b}',
                                    ('rollback-probe',)), 'Publication rows survived rollback')

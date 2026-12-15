@@ -1,6 +1,10 @@
 # MeldStore MVP implementation plan
 
-Current checkpoint (2026-11-14): S01-S09 are complete. PostgreSQL metadata and
+Development update (2026-12-15). New catalogs use [format 2](contracts.md).
+Create fresh storage and review application foreign keys. Retain format 1
+only as a [test control](catalog-controls.md).
+
+Release checkpoint (2026-11-14). S01-S09 are complete. PostgreSQL metadata and
 its provider prerequisites are implemented, synced and archived. GitHub prerelease
 [v0.1.0rc3](https://github.com/radioflyer28/MeldStore/releases/tag/v0.1.0rc3)
 includes opt-in PostgreSQL 17 metadata with pinned RustFS and one persistent

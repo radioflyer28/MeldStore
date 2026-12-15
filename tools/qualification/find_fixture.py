@@ -101,18 +101,19 @@ def seed_find(catalog, *, count=1000, encoding="empty", schema=None, descriptor=
             f"INSERT INTO ms_blobs(id,schema_name,schema_version) VALUES({b},{b},{b})",
             ((record_id(i), schema.name, schema.version) for i in range(count)),
         )
+        keys = {r["id"]: r["row_id"] for r in tx.sql("SELECT id,row_id FROM ms_blobs")}
         fields = list(schema.fields)
         tx.sql_many(
             f"INSERT INTO {d.quote(d.table(schema))} ("
-            + ",".join(d.quote(k) for k in ["id", "schema_version", *fields])
-            + ") VALUES(" + ",".join([b] * (len(fields) + 2)) + ")",
-            ((record_id(i), schema.version,
+            + ",".join(d.quote(k) for k in ["id", "ms_blob_row_id", "schema_version", *fields])
+            + ") VALUES(" + ",".join([b] * (len(fields) + 3)) + ")",
+            ((record_id(i), keys[record_id(i)], schema.version,
               *(d.value(v) for v in schema.normalize_metadata(metadata_values(i)).values()))
              for i in range(count)),
         )
         tx.sql_many(
             f"INSERT INTO ms_objects VALUES({b},{b})",
-            ((record_id(i), f"token-{i:04d}") for i in range(count)),
+            ((keys[record_id(i)], f"token-{i:04d}") for i in range(count)),
         )
         tx.sql("UPDATE ms_blobs SET state='ready' WHERE state='publishing'")
     return schema

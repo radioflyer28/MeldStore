@@ -40,7 +40,8 @@ def test_generic_consumer_explicitly_removes_links_before_retirement(tmp_path, a
         with pytest.raises(ConstraintError):
             store.delete("document", expected_version=2)
         with catalog.transaction() as tx:
-            tx.sql("DELETE FROM collection_members WHERE blob_id=?", ("document",))
+            tx.sql("DELETE FROM collection_members WHERE blob_row_id="
+                   "(SELECT row_id FROM ms_blobs WHERE id=?)", ("document",))
             store.delete("document", expected_version=2, tx=tx)
         assert store.deletion_status("document")["state"] == "pending"
         assert catalog.sql("SELECT * FROM collection_members", write=False) == []

@@ -1,10 +1,20 @@
 # PostgreSQL whole-store backup and operator-assisted restore
 
+**Catalog format 2 only.** Archive envelope version 2 alone does not identify
+the catalog layout. Require `catalog_format: 2` and a successful structural
+check of the restored registry and its owned identity sequence. Restore
+preserves integer and text links. Before any destination changes, the restore
+tool extracts the catalog marker from the native dump and checks it against
+the supported format. Each manifest object includes its registry `row_id` and
+public `id`. Both must match the restored SQL before payloads are copied. Confirm both targets in the application
+verification callback. Unsafe allocator state blocks readiness. Keep the
+source unchanged and use a fresh isolated destination for each attempt.
+
 Current integrated status and tested limits: [PostgreSQL qualification](postgresql-verification.md).
 
 PostgreSQL backups use a backend-tagged version-2 manifest, a native custom-format
-archive (`catalog.pgcustom`) and verified payload files. Existing SQLite version-1
-artifacts and `restore_backup` remain unchanged. A native database archive alone is
+archive (`catalog.pgcustom`) and verified payload files. SQLite uses a version-1
+envelope with the same mandatory catalog format 2 marker. A native database archive alone is
 not a complete MeldStore backup. The workflow requires trusted application SQL and
 a trusted artifact; native restore executes SQL from that artifact.
 

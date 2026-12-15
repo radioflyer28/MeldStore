@@ -118,6 +118,7 @@ def layout(schemas):
     BlobSchema(latest.name, union)
     columns = [
         '"id" TEXT NOT NULL PRIMARY KEY',
+        '"ms_blob_row_id" INTEGER NOT NULL UNIQUE',
         f'"schema_name" TEXT NOT NULL DEFAULT {_literal(latest.name)} CHECK (schema_name={_literal(latest.name)})',
         f'"schema_version" INTEGER NOT NULL CHECK (schema_version IN ({",".join(str(s.version) for s in schemas)}))',
         "\"version\" INTEGER NOT NULL DEFAULT 1 CHECK (typeof(version)='integer' AND version>0)",
@@ -129,7 +130,7 @@ def layout(schemas):
         if checks:
             columns.append(f"CHECK (schema_version!={schema.version} OR ({' AND '.join(checks)}))")
     columns.append(
-        "FOREIGN KEY(id,schema_name,schema_version) REFERENCES ms_blobs(id,schema_name,schema_version) ON UPDATE NO ACTION ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED"
+        "FOREIGN KEY(ms_blob_row_id,id,schema_name,schema_version) REFERENCES ms_blobs(row_id,id,schema_name,schema_version) ON UPDATE NO ACTION ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED"
     )
     result = {name: f"CREATE TABLE {table} (" + ", ".join(columns) + ")"}
     immutable = [
@@ -141,7 +142,7 @@ def layout(schemas):
         AND j.schema_name=OLD.schema_name AND j.source_version=OLD.schema_version
         AND j.target_version=NEW.schema_version)"""
     result[name + "_update"] = f"""CREATE TRIGGER {q(name + "_update")} BEFORE UPDATE ON {table}
-        WHEN NEW.id IS NOT OLD.id OR NEW.schema_name IS NOT OLD.schema_name
+        WHEN NEW.ms_blob_row_id IS NOT OLD.ms_blob_row_id OR NEW.id IS NOT OLD.id OR NEW.schema_name IS NOT OLD.schema_name
         OR NEW.version != OLD.version+1
         OR (NEW.schema_version=OLD.schema_version AND ({unchanged}))
         OR (NEW.schema_version!=OLD.schema_version AND NOT ({step}))

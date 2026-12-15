@@ -64,10 +64,10 @@ remains the writer's responsibility. Application SQL may add stronger constraint
 
 | Object | Contract |
 | --- | --- |
-| `ms_format` | Singleton format version; currently 1 |
+| `ms_format` | Catalog format 2 only |
 | `ms_schemas` | Primary key `(name, version)`; full canonical declaration and table name |
-| `ms_blobs` | Stable public `id TEXT NOT NULL PRIMARY KEY`; schema name/version and lifecycle state |
-| `schema.table_name` | One metadata table per logical schema, with primary key `id`, schema name/version, concurrency `version`, and declared fields |
+| `ms_blobs` | Generated local primary key `row_id`, unique immutable public `id TEXT NOT NULL`, schema and state |
+| `schema.table_name` | One metadata table per logical schema, with text primary key `id`, unique `ms_blob_row_id`, schema name/version, concurrency `version`, and declared fields |
 
 Names starting `ms_` belong to MeldStore. Metadata table names are `ms_data_`
 plus lowercase UTF-8 hex of the schema name, independent of schema version.
@@ -75,8 +75,10 @@ Schema declarations are compared as full canonical JSON; no SHA256 fingerprint
 or signature is generated. Field, index declaration, and handler ordering do not
 change a definition (column ordering within a composite index does).
 
-The metadata table's `(id, schema_name, schema_version)` references the same
-unique triple in `ms_blobs`, which references `ms_schemas(name, version)`.
+The metadata tuple `(ms_blob_row_id, id, schema_name, schema_version)` must
+match `(row_id, id, schema_name, schema_version)` on the same registry row.
+The public schema triple also remains unique. Schema and version reference
+`ms_schemas(name, version)`. A declared field named `row_id` remains user data.
 All foreign keys are restrictive, not cascading. Blob IDs and schema names are
 immutable. Metadata rows must initially have concurrency version 1. Update
 triggers enforce immutable fields and an increment of exactly one. SQL type
@@ -97,8 +99,34 @@ supported edit paths. This is a cooperative database contract, not a sandbox
 against applications with arbitrary file/DDL access.
 
 Applications own ordinary SQL tables, migrations, junction rows, and domain
-constraints. Their public FK target is `ms_blobs(id)` with `ON DELETE RESTRICT`.
-They may join metadata using its `id`; do not write registry/identity/lifecycle
+constraints. Prefer explicit integer links for new catalog-local relationships.
+Use text links to `ms_blobs(id)` for portable public IDs. Both support
+`ON DELETE RESTRICT`. Always name the referenced column.
+
+```sql
+CREATE TABLE app_link (
+    seq INTEGER PRIMARY KEY,
+    blob INTEGER NOT NULL REFERENCES ms_blobs(row_id) ON DELETE RESTRICT
+);
+```
+
+Use `BIGINT` for the PostgreSQL link. SQLite allocates an `INTEGER PRIMARY KEY`
+and can reuse a deleted high key. PostgreSQL uses `BIGINT GENERATED ALWAYS AS
+IDENTITY` and can skip values on rollback. Both are signed 64-bit integers.
+Resolve the public ID after finalize inside the same publication transaction.
+
+```python
+key = tx.sql("SELECT row_id FROM ms_blobs WHERE id=?", (public_id,))[0]["row_id"]
+tx.sql_many("INSERT INTO app_link VALUES(?,?)", [(1, key), (2, key)])
+```
+
+Use `%s` bindings on PostgreSQL. Never infer an ID from insertion order or
+reuse a key from an earlier transaction. Keep public IDs for retries, exported
+references and transfers. Format 1 catalogs and backups require their matching
+old release. Start format 2 in a fresh location. No automatic conversion or
+downgrade is available.
+
+Applications may join metadata using its `id`. Do not write registry/identity/lifecycle
 bookkeeping directly. S01 tests insert unpublished fixture rows solely to prove
 the SQL contract; they are not examples of safe blob creation. S02 owns creation.
 
@@ -231,9 +259,9 @@ No payload integrity/durability or crash-safety claim follows from S01 tests.
 - **Handler encoding:** codec ID plus encoding version and decoding descriptor;
   added with payload descriptors in S02/S05, not inferred from schema version.
 
-Format-1 development catalogs are pre-release. Later format evolution must fail
-explicitly or use documented migrations; do not silently reinterpret these rows.
-PostgreSQL deployment remains a qualification target. Experimental native catalog
+Format 1 catalogs and backups from earlier prereleases are unsupported.
+Metadata migrations change schema versions only within a format 2 catalog.
+See the [format 2 verification record](format-2-verification.md) for deployment limits. Experimental native catalog
 DDL and SQL metadata parity are described in [PostgreSQL catalog connections](postgresql.md).
 Relational design is portable, but SQLite DDL, triggers, and affinity are not
 claimed to be byte-for-byte portable SQL.

@@ -38,7 +38,7 @@ checks. A transformed row increments its concurrency version exactly once.
 ## PostgreSQL layout and application relationships
 
 PostgreSQL uses `ALTER TABLE` in place, preserving the metadata table and primary
-key identities. Ordinary incoming references to `ms_blobs(id)` and the metadata
+key identities. Ordinary incoming references to `ms_blobs(row_id)`, `ms_blobs(id)` and the metadata
 table's `id` continue working without SQLite's table-rebuild coordination hooks.
 Application tables, views, indexes, triggers and constraints remain application-owned.
 The migration refreshes only its owned guards, version-specific checks and indexes,

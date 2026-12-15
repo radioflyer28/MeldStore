@@ -9,6 +9,11 @@ coordinator directory and empty explicit S3 prefix. The source remains unchanged
 the caller decides when to switch clients. PostgreSQL whole-store recovery and
 integrated deployment qualification remain separate gates.
 
+Only format 2 sources are supported. Opening a format 1 source fails before
+destination setup. Use a matching release on an isolated copy to inspect it.
+A same-backend restore preserves integer keys. A logical transfer allocates
+new keys independently in preflight and in the final import.
+
 ## Application SQL manifest
 
 MeldStore translates its own catalog layout and preserves public blob IDs, schema
@@ -28,7 +33,7 @@ Do not use the reserved `ms_` or `sqlite_` namespaces for application objects.
 `ddl` is ordered, trusted PostgreSQL SQL using native bindings/quoting. It creates
 the target application schema and constraints after MeldStore's tables are loaded.
 Each source application table needs exactly one `TableTransfer(source, target,
-fields, transform=None)`. Target tables must be distinct. `fields` maps target
+fields, transform=None, blob_references={}, verification_columns=())`. Target tables must be distinct. `fields` maps target
 column names to explicit MeldStore scalar `Field` declarations. The optional
 transform receives a plain source row and returns exactly the target columns.
 Transforms produce SQL values: booleans are 0/1 and timestamps canonical UTC text.
@@ -45,6 +50,43 @@ also checks target inventory, transferred row counts and owned SQL structure.
 
 For a complete executable manifest with tables, a foreign-key junction, view,
 index and trigger, see `tests/postgres_provider/test_transfer_postgres.py`.
+
+### Local integer references
+
+Always spell out the referenced columns. SQLite shorthand `REFERENCES ms_blobs`
+is ambiguous across formats and rejected. Review and rewrite that DDL, plus
+any views, triggers and joins. Keep text links to `ms_blobs(id)` and schema
+table `id` columns unchanged. Use the registry for integer links.
+
+For example, given an application table with a stable row number `n` and a
+nullable SQLite `ref INTEGER REFERENCES ms_blobs(row_id)`, include this DDL
+and mapping in the manifest, and inventory the table and target primary index.
+
+```python
+from meldstore import Integer, TableTransfer
+
+ddl = "CREATE TABLE app_local (n BIGINT PRIMARY KEY, ref BIGINT REFERENCES ms_blobs(row_id))"
+mapping = TableTransfer(
+    "app_local", "app_local", {"n": Integer(), "ref": Integer()},
+    blob_references={"ref": "ref"}, verification_columns=("n",),
+)
+```
+
+Map **every** source integer link to its target column, including each
+integer part of a composite FK. Keep each composite foreign key together in
+the target DDL. Splitting a key into separate constraints loses the guarantee
+that the columns identify the same blob. Select stable target verification columns
+that distinguish application rows. A transform can rename an integer column
+but must pass through its original value. MeldStore resolves it through the
+public ID after inserting the destination registry. Missing, duplicate and
+unresolved mappings fail. Nulls and repeated references retain their meaning.
+Verification columns document which application fields identify a row. The
+importer compares them along with every other mapped field and preserves
+multiplicity, so duplicate application rows are checked too. This comparison
+runs after the application callback. Independently verify application
+semantics in that callback, for example by joining on `b.row_id = a.ref` and
+checking `(a.n, b.id)` against the expected public IDs in order. The executable
+cutover example is `test_integer_remap_and_verified_cutover` in the suite above.
 
 ## Preflight and transfer
 
@@ -106,7 +148,7 @@ unchanged source remains the rollback option. After target writes begin, returni
 to the source requires explicit data reconciliation. Keep source and target
 coordinator directories separate and never run two hosts against one binding.
 
-Qualification: live run `20261111T211144Z-bdee2e` passed 195 tests with zero skips,
+Historical format 1 qualification only. Live run `20261111T211144Z-bdee2e` passed 195 tests with zero skips,
 including both SQLite source adapters, versioned metadata, preserved application
 SQL/history, copied-byte verification, occupied targets, interrupted publication
 and destination tampering. This intermediate evidence covers cutover. Native recovery and final integrated

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking** — create a new format 2 catalog and fresh storage. Format 1
+  catalogs and backups are refused without conversion. The prerelease writer
+  is retained for [historical tests](docs/catalog-controls.md) only.
+- Use `ms_blobs(row_id)` as the local primary key. Choose explicit integer
+  references for new local links and `ms_blobs(id)` for portable text links.
+  Review shorthand references and joins. Internal objects now use
+  `blob_row_id` and schema rows also carry `ms_blob_row_id`. Public IDs,
+  UUID defaults, handlers, results, pagination and metadata versions remain stable.
+- Same-backend restores retain key pairs. For SQLite to PostgreSQL,
+  [declare local references](docs/postgresql-transfer.md) and verify the
+  application rows after mapping keys through public IDs.
+- See [format 2 qualification](docs/format-2-verification.md) for tested
+  deployment scope and [measured trade-offs](docs/evidence/catalog-formats-2026-12-15.md).
+- [Compare integer and text blob keys](docs/evidence/blob-keys-2026-12-15.md)
+  on SQLite and PostgreSQL 17. That study used the historical format 1 baseline.
+
 ## 0.1.0rc3 — GitHub prerelease (2026-11-12)
 
 - Add opt-in PostgreSQL metadata through MeldDB's exact revision

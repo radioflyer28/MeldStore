@@ -31,7 +31,7 @@ PAYLOAD = [
     ),
     table(
         "ms_objects",
-        f"blob_id {TEXT} NOT NULL PRIMARY KEY REFERENCES ms_blobs(id) "
+        "blob_row_id BIGINT NOT NULL UNIQUE REFERENCES ms_blobs(row_id) "
         f"ON UPDATE RESTRICT ON DELETE RESTRICT, token {TEXT} NOT NULL UNIQUE "
         "REFERENCES ms_prepared(token) ON UPDATE RESTRICT ON DELETE RESTRICT",
     ),
@@ -113,7 +113,7 @@ LIFECYCLE = [
         "ms_retire_object",
         "ms_objects",
         "DELETE",
-        "NOT EXISTS(SELECT 1 FROM ms_retired WHERE blob_id=OLD.blob_id AND token=OLD.token)",
+        "NOT EXISTS(SELECT 1 FROM ms_retired WHERE blob_id=(SELECT id FROM ms_blobs WHERE row_id=OLD.blob_row_id) AND token=OLD.token)",
         "object association requires retirement",
     ),
     *guard(
@@ -154,9 +154,9 @@ def publication_guard(schema, *, evolved=False):
         "ms_blobs",
         "UPDATE OF state",
         f"NEW.schema_name={_literal(schema.name)} AND NEW.state='ready' AND ("
-        f"NOT EXISTS(SELECT 1 FROM {q(name)} m WHERE m.id=NEW.id "
+        f"NOT EXISTS(SELECT 1 FROM {q(name)} m WHERE m.ms_blob_row_id=NEW.row_id AND m.id=NEW.id "
         "AND m.schema_version=NEW.schema_version) OR NOT EXISTS(SELECT 1 FROM ms_objects o "
-        "JOIN ms_prepared p ON o.token=p.token WHERE o.blob_id=NEW.id "
+        "JOIN ms_prepared p ON o.token=p.token WHERE o.blob_row_id=NEW.row_id "
         f"AND p.schema_name=NEW.schema_name AND p.schema_version{'<=' if evolved else '='}NEW.schema_version))",
         "blob is not ready for publication",
     )

@@ -37,7 +37,7 @@ DDL = {
         WHEN OLD.state!='pending_delete' OR NOT EXISTS(SELECT 1 FROM ms_retired WHERE blob_id=OLD.id)
         BEGIN SELECT RAISE(ABORT,'blob retirement requires queued deletion'); END""",
     "ms_retire_object": """CREATE TRIGGER ms_retire_object BEFORE DELETE ON ms_objects
-        WHEN NOT EXISTS(SELECT 1 FROM ms_retired WHERE blob_id=OLD.blob_id AND token=OLD.token)
+        WHEN NOT EXISTS(SELECT 1 FROM ms_retired WHERE blob_id=(SELECT id FROM ms_blobs WHERE row_id=OLD.blob_row_id) AND token=OLD.token)
         BEGIN SELECT RAISE(ABORT,'object association requires explicit retirement'); END""",
     "ms_unrevoked_object": """CREATE TRIGGER ms_unrevoked_object BEFORE INSERT ON ms_objects
         WHEN EXISTS(SELECT 1 FROM ms_gc WHERE token=NEW.token)
@@ -195,7 +195,7 @@ def delete(store, id, expected_version, tx):
     tx.sql(f"UPDATE ms_blobs SET state='pending_delete' WHERE id={bind}", (id,))
     table = for_transaction(tx).table(BlobSchema(row["schema_name"], {}))
     tx.sql(f"DELETE FROM {for_transaction(tx).quote(table)} WHERE id={bind}", (id,))
-    tx.sql(f"DELETE FROM ms_objects WHERE blob_id={bind}", (id,))
+    tx.sql(f"DELETE FROM ms_objects WHERE blob_row_id=(SELECT row_id FROM ms_blobs WHERE id={bind})", (id,))
     # Real DELETE enforces application FKs, including deferred ones at commit.
     tx.sql(f"DELETE FROM ms_blobs WHERE id={bind}", (id,))
     return retired(tx, id)

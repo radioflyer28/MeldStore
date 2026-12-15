@@ -103,7 +103,7 @@ def checks(schemas):
         postgres_name(name + f"_check_{i}"): f"CHECK ({expr})" for i, expr in enumerate(exprs)
     }
     result[postgres_name(name + "_blob_fk")] = (
-        "FOREIGN KEY(id,schema_name,schema_version) REFERENCES ms_blobs(id,schema_name,schema_version) "
+        "FOREIGN KEY(ms_blob_row_id,id,schema_name,schema_version) REFERENCES ms_blobs(row_id,id,schema_name,schema_version) "
         "ON UPDATE NO ACTION ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED"
     )
     return result
@@ -115,6 +115,7 @@ def layout(schemas):
     fields = union_fields(schemas)
     columns = [
         f"id {TEXT} NOT NULL PRIMARY KEY",
+        "ms_blob_row_id BIGINT NOT NULL UNIQUE",
         f"schema_name {TEXT} NOT NULL DEFAULT {_literal(latest.name)}",
         "schema_version BIGINT NOT NULL",
         "version BIGINT NOT NULL DEFAULT 1",
@@ -137,6 +138,7 @@ def layout(schemas):
             name + "_update",
             name,
             "UPDATE",
+            "NEW.ms_blob_row_id IS DISTINCT FROM OLD.ms_blob_row_id OR "
             "NEW.id IS DISTINCT FROM OLD.id OR NEW.schema_name IS DISTINCT FROM OLD.schema_name "
             "OR NEW.version!=OLD.version+1 "
             f"OR (NEW.schema_version=OLD.schema_version AND ({unchanged})) "
@@ -252,7 +254,7 @@ def evolve(tx, plan, schemas, old):
     own = set(checks(new_schemas)) | {
         item["name"]
         for item in old_shape["constraints"]
-        if item["definition"].startswith("PRIMARY KEY")
+        if item["definition"].startswith(("PRIMARY KEY", "UNIQUE"))
     }
     for category in ("constraints", "foreign_keys"):
         shape[category] = [item for item in shape[category] if item["name"] in own]
