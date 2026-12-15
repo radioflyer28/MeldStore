@@ -38,6 +38,7 @@ The library has no caching policies and no built-in cUAS concepts.
 - [PostgreSQL native backup and restore](docs/postgresql-recovery.md)
 - [PostgreSQL deployment qualification](docs/postgresql-verification.md)
 - [Representative workload harness and evidence limits](docs/representative-workloads.md)
+- [Integer blob key study](docs/blob-key-study.md) and [measured results](docs/evidence/blob-keys-2026-12-15.md)
 - [S3 configuration, recovery, backup, and offline transfer](docs/s3.md)
 - [S07 verification evidence](docs/s07-verification.md)
 - [Generic and separate SQL application examples](docs/consumers.md)

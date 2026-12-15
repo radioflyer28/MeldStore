@@ -27,5 +27,5 @@
 ## 5. Qualify the study and record the decision
 
 - [x] 5.1 Run `uv run --frozen --extra test pytest` and `uv run --frozen --extra test ruff check .`. Run the documented smoke command with the PostgreSQL test group on all three adapters and report skips separately. Verify the package and lockfile remain unchanged.
-- [ ] 5.2 Execute the bounded full profile on disposable resources. Independently verify all 54 treatments, both fixture sizes, compatibility probes, sample counts, provenance, session boundaries and cleanup. Record incomplete evidence if any gate fails.
-- [ ] 5.3 Publish sanitized study evidence in the repository documentation with reproduction commands, limits and a recommendation by workload. Validate with `openspec validate evaluate-integer-blob-primary-keys --strict` and confirm the study changes no runtime contract, dependency pin or shared spec.
+- [x] 5.2 Execute the bounded full profile on disposable resources. Independently verify all 54 treatments, both fixture sizes, compatibility probes, sample counts, provenance, session boundaries and cleanup. Record incomplete evidence if any gate fails.
+- [x] 5.3 Publish sanitized study evidence in the repository documentation with reproduction commands, limits and a recommendation by workload. Validate with `openspec validate evaluate-integer-blob-primary-keys --strict` and confirm the study changes no runtime contract, dependency pin or shared spec.

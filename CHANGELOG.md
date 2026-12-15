@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- [Compare integer and text blob keys](docs/evidence/blob-keys-2026-12-15.md)
+  on SQLite and PostgreSQL 17. The study keeps the current catalog and public IDs.
+
 ## 0.1.0rc3 — GitHub prerelease (2026-11-12)
 
 - Add opt-in PostgreSQL metadata through MeldDB's exact revision

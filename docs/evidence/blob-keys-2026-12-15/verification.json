@@ -1,0 +1,14 @@
+{
+  "study": "blob-keys-v1",
+  "report_digest": "976ed8950903f4eeddc63ca11da2a65c19630a94026454555f7da4fd5d9a4214",
+  "source": "38b841eaa6b1b70799c471e324285f90c8b4b2bd",
+  "report_xxh3_128": "a0fcc23bebf02e5f80fd344150e9bc82",
+  "sessions": 1,
+  "treatments": 54,
+  "fixtures": 108,
+  "probes": 9,
+  "verified_reads": 30960,
+  "committed_links": 16200000,
+  "rollback_trials": 162,
+  "payload_qualification": false
+}

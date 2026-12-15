@@ -1,5 +1,8 @@
 # Blob key study
 
+See the [measured results and recommendation](evidence/blob-keys-2026-12-15.md)
+for the completed three-round comparison.
+
 This development runner uses disposable SQL metadata only. No catalog created
 by the study contains usable payloads. A uses the format-1 installer. B and C
 use separate test DDL with a generated integer in the registry, object links
