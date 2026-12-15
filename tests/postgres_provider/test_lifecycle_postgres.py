@@ -36,6 +36,17 @@ def deployment(request):
     return dsn, storage, options, schema
 
 
+def test_reopen_rejects_missing_retirement_guard(deployment):
+    dsn, storage, _, schema = deployment
+    with Catalog.connect_postgres(dsn, storage=storage) as catalog:
+        store = Store(catalog, storage)
+        store.put(b'old', schema=schema, metadata={}, handler='bytes', id='retired')
+        store.delete('retired', expected_version=1)
+        catalog.sql("DROP TRIGGER ms_no_resurrection ON ms_blobs")
+    with pytest.raises(SchemaConflictError):
+        Catalog.connect_postgres(dsn, storage=storage)
+
+
 def test_remote_bytes_files_export_references_retirement(deployment, tmp_path):
     dsn, storage, _, schema = deployment
     source = tmp_path / 'source'

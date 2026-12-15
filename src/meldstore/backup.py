@@ -111,7 +111,7 @@ def _entries(connection, storage_id, max_entries):
         encodings.verify(tx)
     elif any(name in objects for name in encodings.DDL):
         raise IntegrityError("Partial encoding extension")
-    if tx.sql("SELECT * FROM ms_format") != [{"singleton": 1, "version": 2}] or tx.sql(
+    if tx.sql("SELECT * FROM ms_format") != [{"singleton": 1, "version": installation.FORMAT_VERSION}] or tx.sql(
         "SELECT version FROM ms_payload_format"
     ) != [{"version": 1}]:
         raise IntegrityError("Unsupported catalog format")

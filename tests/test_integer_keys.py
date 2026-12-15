@@ -159,6 +159,10 @@ def test_old_catalog_and_archive_are_refused_before_mutation(tmp_path):
     [
         "DROP TABLE ms_format",
         "DROP TRIGGER ms_blob_identity",
+        "DROP TRIGGER ms_no_resurrection",
+        "DROP TRIGGER ms_objects_immutable",
+        "DROP TRIGGER ms_encoding_update",
+        f"DROP TRIGGER {SCHEMA.table_name}_ready",
         "PRAGMA ignore_check_constraints=ON; UPDATE ms_format SET version=42",
     ],
 )
@@ -166,7 +170,7 @@ def test_old_catalog_and_archive_are_refused_before_mutation(tmp_path):
 def test_mixed_or_unsupported_catalog(tmp_path, adapter, damage):
     path = tmp_path / "broken.db"
     with Catalog(path, adapter=adapter) as db:
-        db.install_schema(SCHEMA)
+        Store(db, LocalStorage(tmp_path / "root")).install_schema(SCHEMA)
     with closing(sqlite3.connect(path, autocommit=True)) as db:
         db.executescript(damage)
     with pytest.raises(SchemaConflictError):

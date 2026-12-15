@@ -198,7 +198,8 @@ class Transaction:
 
 def _check_sqlite_format(path, timeout):
     """Reject an incompatible registry before either adapter can change its journal."""
-    from .installation import CORE, FORMAT_VERSION, _verify
+    from .backup import _Query
+    from .installation import CORE, FORMAT_VERSION, _verify, verify_installed
 
     if not Path(path).is_file():
         return
@@ -215,6 +216,7 @@ def _check_sqlite_format(path, timeout):
         ).fetchall() != [(1, FORMAT_VERSION)]:
             raise SchemaConflictError("Unsupported or damaged catalog format. Expected format 2")
         _verify(objects, CORE)
+        verify_installed(_Query(db), objects)
     finally:
         db.close()
 

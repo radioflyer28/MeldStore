@@ -6,9 +6,9 @@ from .schema import quote_identifier as q
 
 FORMAT_VERSION = 2
 CORE = {
-    "ms_format": """CREATE TABLE ms_format (
+    "ms_format": f"""CREATE TABLE ms_format (
         singleton INTEGER NOT NULL PRIMARY KEY CHECK (singleton = 1),
-        version INTEGER NOT NULL CHECK (version = 2)
+        version INTEGER NOT NULL CHECK (version = {FORMAT_VERSION})
     )""",
     "ms_schemas": """CREATE TABLE ms_schemas (
         name TEXT NOT NULL,
@@ -114,6 +114,70 @@ def _schema_objects(schema):
             + ")"
         )
     return result
+
+
+def verify_installed(tx, objects):
+    """Check enrolled SQL and guards without adopting or repairing any object."""
+    from . import encodings, lifecycle, migrations, payload_catalog
+    from .dialect import for_transaction
+
+    pg = for_transaction(tx).postgres
+    names = set(objects)
+    if pg:
+        from . import postgres_extensions as extensions
+        from . import postgres_migrations, postgres_schema
+
+        # Detect missing groups even if all their live objects have been dropped.
+        names.update(r["name"] for r in tx.sql("SELECT name FROM ms_pg_layout"))
+
+        groups = (extensions.LIFECYCLE, extensions.ENCODING, postgres_migrations.DDL,
+                  extensions.PAYLOAD)
+
+        def installed(group):
+            return any(obj.name in names for obj in group)
+
+        def verify_group(group):
+            postgres_schema.verify(tx, group)
+    else:
+        groups = (lifecycle.DDL, encodings.DDL, migrations.DDL, payload_catalog.DDL)
+
+        def installed(group):
+            return not names.isdisjoint(group)
+
+        def verify_group(group):
+            _verify(objects, group)
+
+    retirement, encoding, migration, payload = groups
+    if installed(retirement):
+        lifecycle.verify(tx)
+    if installed(encoding):
+        encodings.verify(tx)
+    if installed(migration):
+        verify_group(migration)
+
+    enrolled = set()
+    if installed(payload):
+        verify_group(payload)
+        if tx.sql("SELECT version FROM ms_payload_format") != [{"version": 1}]:
+            raise SchemaConflictError("Unsupported payload extension version")
+        enrolled = {r["schema_name"] for r in tx.sql(
+            "SELECT DISTINCT schema_name FROM ms_payload_schemas"
+        )}
+
+    for row in tx.sql("SELECT DISTINCT name FROM ms_schemas"):
+        name = row["name"]
+        evolved = migrations.evolved(tx, name)
+        if pg or evolved:
+            migrations.verify(tx, name)
+        else:
+            _verify(objects, _schema_objects(migrations.declarations(tx, name)[0]))
+        if name in enrolled:
+            schema = BlobSchema(name, {})
+            if pg:
+                postgres_schema.verify(tx, extensions.publication_guard(schema, evolved=evolved))
+            else:
+                guard, sql = payload_catalog.guard(schema, evolved=evolved)
+                _verify(objects, {guard: sql})
 
 
 def install(schema, tx):

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from .dialect import POSTGRES, postgres_name
 from .errors import SchemaConflictError, ValidationError
-from .installation import _literal
+from .installation import FORMAT_VERSION, _literal, verify_installed
 from .schema import BlobSchema
 from .schema import quote_identifier as q
 
@@ -66,7 +66,7 @@ CORE = [
     table(
         "ms_format",
         "singleton BIGINT NOT NULL PRIMARY KEY CHECK(singleton=1), "
-        "version BIGINT NOT NULL CHECK(version=2)",
+        f"version BIGINT NOT NULL CHECK(version={FORMAT_VERSION})",
     ),
     table(
         "ms_schemas",
@@ -313,9 +313,10 @@ def check_format(tx):
         return
     if not {"ms_format", "ms_pg_layout"} <= names or tx.sql(
         "SELECT singleton,version FROM ms_format"
-    ) != [{"singleton": 1, "version": 2}]:
+    ) != [{"singleton": 1, "version": FORMAT_VERSION}]:
         raise SchemaConflictError("Unsupported or damaged catalog format. Expected format 2")
     verify(tx, CORE)
+    verify_installed(tx, names)
 
 
 def install(schema, tx):
@@ -328,14 +329,14 @@ def install(schema, tx):
         if any(n.lower().startswith("ms_") for n in names):
             raise SchemaConflictError("Reserved ms_ namespace already contains SQL objects")
         create(tx, CORE)
-        tx.sql("INSERT INTO ms_format VALUES(1,2)")
+        tx.sql("INSERT INTO ms_format VALUES(1,%s)", (FORMAT_VERSION,))
     else:
         if "ms_pg_layout" not in names:
             raise SchemaConflictError("Missing PostgreSQL layout registry")
         # Serialize concurrent schema installers without changing session settings.
         tx.sql("SELECT singleton FROM ms_format FOR UPDATE")
         verify(tx, CORE)
-        if tx.sql("SELECT singleton,version FROM ms_format") != [{"singleton": 1, "version": 2}]:
+        if tx.sql("SELECT singleton,version FROM ms_format") != [{"singleton": 1, "version": FORMAT_VERSION}]:
             raise SchemaConflictError("Unsupported or damaged catalog format")
     name = POSTGRES.table(schema)
     expected = schema_objects(schema)

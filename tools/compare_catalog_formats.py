@@ -1,7 +1,6 @@
 """Bounded SQL comparison of two production installers. No payloads or user inputs."""
 
 import argparse
-import io
 import json
 import subprocess
 import sys
@@ -11,12 +10,10 @@ from statistics import median
 from tempfile import TemporaryDirectory
 from time import monotonic, perf_counter
 from unittest.mock import patch
-from zipfile import ZipFile
 
 import xxhash
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = "38b841eaa6b1b70799c471e324285f90c8b4b2bd"
 BLOBS, LINKS, ROUNDS = 300, 6000, 3
 
 
@@ -105,6 +102,7 @@ def measure(source, target, adapter, population, version):
 
 
 def compare(output):
+    from tools.qualification.catalog_controls import STUDY, extract_study
     from tools.qualification.evidence import provenance, write_report
     from tools.qualification.interval_service import IntervalService
     from tools.qualification.key_fixture import ADAPTERS, POPULATIONS
@@ -116,25 +114,12 @@ def compare(output):
     root, token = fresh_root(output, [ROOT / path for path in (".git", "src", "tools", "tests")])
     budget = Budget(root, seconds=600)
     runs = []
-    archive = subprocess.check_output(
-        [
-            "git",
-            "--no-replace-objects",
-            "archive",
-            "--format=zip",
-            BASELINE,
-            "src/meldstore",
-            "tools",
-        ],
-        cwd=ROOT,
-    )
     with (
         TemporaryDirectory(dir=root) as tmp,
         IntervalService(root, token, budget.deadline) as service,
     ):
         budget.service_check = service.check_reserve
-        with ZipFile(io.BytesIO(archive)) as package:
-            package.extractall(tmp)
+        extract_study(tmp)
         for i, adapter, population in product(range(ROUNDS), ADAPTERS, POPULATIONS):
             for version in (1, 2) if i % 2 == 0 else (2, 1):
                 budget.check()
@@ -167,7 +152,7 @@ def compare(output):
         root / "comparison.json",
         dict(
             provenance=info,
-            baseline=BASELINE,
+            baseline=STUDY,
             postgres=service.provenance(),
             blobs=BLOBS,
             links=LINKS,

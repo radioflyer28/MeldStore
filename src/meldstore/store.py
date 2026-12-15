@@ -351,7 +351,7 @@ class Store:
             )}
             fields = {row["id"]: row for row in tx.sql(
                 f"SELECT * FROM {table} WHERE ms_blob_row_id IN ({placeholders})",
-                tuple(records[i]["row_id"] if i in records else None for i in chunk),
+                encodings.registry_keys(chunk, records),
             )}
             for group, encoded in encodings.batches(tx, chunk, records, installed=has_encodings):
                 for id in group:

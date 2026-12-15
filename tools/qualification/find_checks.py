@@ -76,6 +76,21 @@ def observe_sql(monkeypatch, catalog, callback):
 
 
 class FindChecks:
+    def test_tied_user_row_id_across_batches(self, harness, monkeypatch):
+        from tools.qualification import find_fixture
+
+        base = find_fixture.find_schema()
+        schema = BlobSchema(base.name, {**base.fields, "row_id": Text()}, handlers=base.handlers)
+        monkeypatch.setattr(find_fixture, "metadata_values",
+                            lambda i: {**metadata_values(i), "row_id": "same"})
+        store, _ = setup_find(harness, schema=schema, count=300, encoding="mixed")
+        order = (Order("row_id"),)
+        first = store.find(schema=schema, order_by=order, limit=257)
+        after = store.cursor(first[-1], schema=schema, order_by=order)
+        rest = store.find(schema=schema, order_by=order, after=after, limit=257)
+        assert [r["id"] for r in first + rest] == [record_id(i) for i in range(300)]
+        assert all("row_id" not in r and r["metadata"]["row_id"] == "same" for r in first + rest)
+
     @pytest.mark.parametrize("count", [0, 1, 100, 255, 256, 257, 1000])
     def test_page_bounds_and_independent_scalar_parity(self, harness, count):
         store, schema = setup_find(harness, count=count, encoding="mixed")

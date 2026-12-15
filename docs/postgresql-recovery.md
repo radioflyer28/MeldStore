@@ -3,7 +3,10 @@
 **Catalog format 2 only.** Archive envelope version 2 alone does not identify
 the catalog layout. Require `catalog_format: 2` and a successful structural
 check of the restored registry and its owned identity sequence. Restore
-preserves integer and text links. Confirm both targets in the application
+preserves integer and text links. Before any destination changes, the restore
+tool extracts the catalog marker from the native dump and checks it against
+the supported format. Each manifest object includes its registry `row_id` and
+public `id`. Both must match the restored SQL before payloads are copied. Confirm both targets in the application
 verification callback. Unsafe allocator state blocks readiness. Keep the
 source unchanged and use a fresh isolated destination for each attempt.
 

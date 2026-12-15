@@ -11,6 +11,21 @@ from zipfile import ZipFile
 WRITERS = {1: "5318f1fa05980c3af859115fef7c4a56e21d20ad"}
 
 
+# The pre-adoption key study is a separate control from the release writer.
+STUDY = "38b841eaa6b1b70799c471e324285f90c8b4b2bd"
+
+
+def extract_study(directory):
+    """Load the pinned installer, workload and tests without consulting the network."""
+    archive = subprocess.check_output(
+        ["git", "--no-replace-objects", "archive", "--format=zip", STUDY,
+         "src/meldstore", "tools", "pyproject.toml", "uv.lock", "tests/qualification/test_blob_keys.py"],
+        cwd=Path(__file__).resolve().parents[2],
+    )
+    with ZipFile(io.BytesIO(archive)) as package:
+        package.extractall(directory)
+
+
 def create_control(directory, *, version=1, postgres=None):
     """Produce a fresh catalog plus whole-store artifact. Never fetch code at test time."""
     root = Path(__file__).resolve().parents[2]

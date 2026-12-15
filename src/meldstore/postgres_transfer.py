@@ -115,7 +115,7 @@ def _source_links(tx, mapping, metadata_tables):
             required.add(column)
         elif target == "ms_blob_row_id":
             raise ValidationError("Use the documented registry integer target")
-        targets.append((links.get(column, column), metadata_tables.get(table, table), target))
+        targets.append((fk["id"], links.get(column, column), metadata_tables.get(table, table), target))
     if set(links) != required or any(
         name not in mapping.fields or mapping.fields[name].kind != "int64"
         for name in links.values()
@@ -123,13 +123,21 @@ def _source_links(tx, mapping, metadata_tables):
         raise ValidationError("Declare every integer registry link exactly once")
     if links and (not verify or any(c not in mapping.fields for c in verify)):
         raise ValidationError("Integer links need application verification columns")
-    if any(c not in mapping.fields for c, _, _ in targets):
+    if any(c not in mapping.fields for _, c, _, _ in targets):
         raise ValidationError("Missing target reference field")
     return targets
 
 
+def _link_signatures(links):
+    """Compare whole constraints, independent of backend IDs and column order."""
+    groups = defaultdict(list)
+    for constraint, column, table, target in links:
+        groups[constraint].append((column, table, target))
+    return Counter(tuple(sorted(pairs)) for pairs in groups.values())
+
+
 def _target_links(tx, name):
-    return tx.sql("""SELECT a.attname AS col, p.relname AS parent, b.attname AS target
+    return tx.sql("""SELECT f.oid AS fk, a.attname AS col, p.relname AS parent, b.attname AS target
         FROM pg_catalog.pg_constraint f
         JOIN pg_catalog.pg_class t ON t.oid=f.conrelid
         JOIN pg_catalog.pg_class p ON p.oid=f.confrelid
@@ -304,7 +312,7 @@ def _plan(snapshot, storage_id, manifest, max_entries, max_rows):
                 for original, target in mapping.blob_references.items():
                     if value[target] != row[original]:
                         raise ValidationError("Transforms must preserve source integer links")
-                for column, _, target_column in references[mapping.target]:
+                for _, column, _, target_column in references[mapping.target]:
                     if target_column == "id" and value[column] != row[column]:
                         raise ValidationError("Transforms must preserve public links")
                 converted.append({name: _portable(field.normalize(field.from_sql(value[name])))
@@ -364,10 +372,11 @@ def _load(tx, plan, manifest):
     checks = []
     for name, rows in plan['app_rows']:
         refs = plan["references"][name]
-        targets = [(r["col"], r["parent"], r["target"]) for r in _target_links(tx, name)]
-        if Counter(targets) != Counter(refs):
+        targets = [(r["fk"], r["col"], r["parent"], r["target"]) for r in _target_links(tx, name)]
+        if _link_signatures(targets) != _link_signatures(refs):
             raise ValidationError("Target blob foreign keys differ from source declarations")
-        local = tuple({c for c, table, target in refs if table == "ms_blobs" and target == "row_id"})
+        local = tuple({c for _, c, table, target in refs
+                       if table == "ms_blobs" and target == "row_id"})
         if refs:
             checks.append((name, rows, plan["projections"][name], local))
         _insert(tx, name, _translate_rows(rows, local, keys))

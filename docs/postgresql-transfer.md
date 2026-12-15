@@ -73,13 +73,17 @@ mapping = TableTransfer(
 ```
 
 Map **every** source integer link to its target column, including each
-integer part of a composite FK. Select stable target verification columns
+integer part of a composite FK. Keep each composite foreign key together in
+the target DDL. Splitting a key into separate constraints loses the guarantee
+that the columns identify the same blob. Select stable target verification columns
 that distinguish application rows. A transform can rename an integer column
 but must pass through its original value. MeldStore resolves it through the
 public ID after inserting the destination registry. Missing, duplicate and
 unresolved mappings fail. Nulls and repeated references retain their meaning.
-The importer checks target constraints and compares projected rows, including
-multiplicity, after the application callback. Independently verify application
+Verification columns document which application fields identify a row. The
+importer compares them along with every other mapped field and preserves
+multiplicity, so duplicate application rows are checked too. This comparison
+runs after the application callback. Independently verify application
 semantics in that callback, for example by joining on `b.row_id = a.ref` and
 checking `(a.n, b.id)` against the expected public IDs in order. The executable
 cutover example is `test_integer_remap_and_verified_cutover` in the suite above.

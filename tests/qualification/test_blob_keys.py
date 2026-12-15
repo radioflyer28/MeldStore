@@ -1,19 +1,16 @@
 """Keep the measured study and all its regressions on the historical installer."""
 
-import io
 import os
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 import pytest
 
 from meldstore import Catalog
+from tools.qualification.catalog_controls import extract_study
 from tools.qualification.key_fixture import Layout
-
-STUDY = "38b841eaa6b1b70799c471e324285f90c8b4b2bd"
 
 
 @pytest.mark.parametrize("layout", list("ABC"))
@@ -31,14 +28,8 @@ def test_frozen_study_suite():
     scratch = root / ".qualification"
     scratch.mkdir(exist_ok=True)
     suite = "tests/qualification/test_blob_keys.py"
-    archive = subprocess.check_output(
-        ["git", "--no-replace-objects", "archive", "--format=zip", STUDY,
-         "src/meldstore", "tools", "pyproject.toml", "uv.lock", suite],
-        cwd=root,
-    )
     with TemporaryDirectory(dir=scratch) as tmp:
-        with ZipFile(io.BytesIO(archive)) as package:
-            package.extractall(tmp)
+        extract_study(tmp)
         env = os.environ.copy()
         env.pop("PYTEST_ADDOPTS", None)
         subprocess.run(

@@ -15,6 +15,7 @@ from .access import Lease
 from .catalog import Catalog
 from .dialect import POSTGRES
 from .errors import ConflictError, IntegrityError, ValidationError
+from .installation import FORMAT_VERSION
 from .maintenance import _constraint_errors
 from .postgres_coordination import OBJECTS as BINDING
 from .postgres_coordination import publish_destination
@@ -106,6 +107,20 @@ class PostgresArchiveTools:
             output.flush()
             os.fsync(output.fileno())
 
+    def verify_format(self, source):
+        """Inspect only the marker offline, before probing or writing the destination."""
+        with Path(source).open('rb') as incoming:
+            output = self._run('restore', ['--data-only', '--schema=public', '--table=ms_format',
+                                           '--file=-'], stdin=incoming)
+        # This writer uses pg_dump's default text COPY representation.
+        lines = output.splitlines()
+        header = b'COPY public.ms_format (singleton, version) FROM stdin;'
+        if lines.count(header) == 1:
+            start = lines.index(header) + 1
+            if lines[start:start + 2] == [f'1\t{FORMAT_VERSION}'.encode(), b'\\.']:
+                return
+        raise IntegrityError('Unsupported or damaged PostgreSQL dump catalog format')
+
     def verify_target(self, catalog):
         nonce = uuid4().hex
         catalog.sql('CREATE TABLE ms_restore_probe(token TEXT PRIMARY KEY)')
@@ -137,7 +152,7 @@ def _entries(tx, storage_id, max_entries):
                        (SELECT max(row_id) FROM ms_blobs)
                     OR last_value::numeric + is_called::int > 9223372036854775807"""):
         raise IntegrityError('Unsafe PostgreSQL registry identity allocation')
-    if tx.sql('SELECT * FROM ms_format') != [{'singleton': 1, 'version': 2}] or tx.sql(
+    if tx.sql('SELECT * FROM ms_format') != [{'singleton': 1, 'version': FORMAT_VERSION}] or tx.sql(
         'SELECT version FROM ms_payload_format'
     ) != [{'version': 1}]:
         raise IntegrityError('Unsupported PostgreSQL catalog format')
@@ -193,7 +208,7 @@ def _entries(tx, storage_id, max_entries):
                 WHERE b.schema_name=%s AND (m.id IS NULL OR m.schema_version!=b.schema_version)
                 LIMIT 1""", (schema.name,)):
             raise IntegrityError('Missing or inconsistent blob metadata')
-    entries = tx.sql('''SELECT b.id,p.token,p.storage_id,p.object_key,p.byte_size,p.digest
+    entries = tx.sql('''SELECT b.row_id,b.id,p.token,p.storage_id,p.object_key,p.byte_size,p.digest
         FROM ms_blobs b LEFT JOIN ms_objects o ON o.blob_row_id=b.row_id
         LEFT JOIN ms_prepared p ON p.token=o.token ORDER BY b.id LIMIT %s''', (max_entries + 1,))
     if len(entries) > max_entries:
@@ -246,7 +261,7 @@ def backup(store, destination, *, application, tools, max_entries=10000):
     payloads = LocalStorage._replica(destination / 'storage', store.storage.storage_id)
     artifacts._copy_payloads(store.storage, payloads, entries, 'postgres_backup_object')
     manifest = {
-        'format': 'meldstore-backup', 'version': 2, 'catalog_format': 2, 'catalog_backend': 'postgresql',
+        'format': 'meldstore-backup', 'version': 2, 'catalog_format': FORMAT_VERSION, 'catalog_backend': 'postgresql',
         'archive_format': 'custom', 'hash_algorithm': 'xxh3_128',
         'created_at': datetime.now(timezone.utc).isoformat(timespec='microseconds').replace('+00:00', 'Z'),
         'application': application, 'storage_id': store.storage.storage_id,
@@ -276,7 +291,7 @@ def _manifest(source, max_entries):
 
     try:
         value = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=distinct)
-        if not isinstance(value, dict) or type(value.get('catalog_format')) is not int or value['catalog_format'] != 2:
+        if not isinstance(value, dict) or type(value.get('catalog_format')) is not int or value['catalog_format'] != FORMAT_VERSION:
             raise IntegrityError('Unsupported backup catalog format. Expected format 2')
         if set(value) != {'format', 'version', 'catalog_format', 'catalog_backend', 'archive_format', 'hash_algorithm',
                           'created_at', 'application', 'storage_id', 'catalog_id', 'catalog',
@@ -301,9 +316,9 @@ def _manifest(source, max_entries):
                 raise ValueError
         if not isinstance(value['objects'], list) or len(value['objects']) > max_entries:
             raise ValueError
-        ids, keys = set(), set()
+        ids, keys, row_ids = set(), set(), set()
         for entry in value['objects']:
-            if set(entry) != {'id', 'token', 'storage_id', 'object_key', 'byte_size', 'digest'}:
+            if set(entry) != {'row_id', 'id', 'token', 'storage_id', 'object_key', 'byte_size', 'digest'}:
                 raise ValueError
             if any(type(entry[k]) is not str for k in ('id', 'token', 'storage_id', 'object_key', 'digest')):
                 raise ValueError
@@ -311,6 +326,10 @@ def _manifest(source, max_entries):
                 raise ValueError
             if type(entry['byte_size']) is not int or entry['byte_size'] < 0 or not re.fullmatch('[0-9a-f]{32}', entry['digest']):
                 raise ValueError
+            key = entry['row_id']
+            if type(key) is not int or not 1 <= key < 2**63 or key in row_ids:
+                raise ValueError
+            row_ids.add(key)
             if entry['id'] in ids or entry['object_key'] in keys:
                 raise ValueError
             ids.add(entry['id'])
@@ -347,6 +366,7 @@ def restore_postgres_backup(source, dsn, destination, *, tools, verify_applicati
     tools.versions()
     manifest = _manifest(source, max_entries)
     artifacts._verify_file(source / 'catalog.pgcustom', manifest['catalog'])
+    tools.verify_format(source / 'catalog.pgcustom')
     artifacts._verify_file(source / 'storage/meldstore-storage.json', manifest['identity'])
     payloads = LocalStorage(source / 'storage')
     if payloads.storage_id != manifest['storage_id']:

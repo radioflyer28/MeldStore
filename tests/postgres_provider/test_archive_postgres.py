@@ -67,6 +67,16 @@ def test_released_format_one_archive(tmp_path, request, archive_connection, tool
                                 tools=tools_for(restore_database),
                                 verify_application=lambda tx: True, **restore_options)
     assert not destination.exists()
+    # A mislabeled envelope must not let an old dump touch the target.
+    manifest["catalog_format"] = 2
+    for i, entry in enumerate(manifest["objects"], start=1):
+        entry["row_id"] = i
+    (archive / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(IntegrityError, match="format"):
+        restore_postgres_backup(archive, restore_database, destination,
+                                tools=tools_for(restore_database),
+                                verify_application=lambda tx: True, **restore_options)
+    assert not destination.exists()
     with Catalog.connect_postgres(restore_database) as db:
         assert db.sql("SELECT to_regclass('ms_format') AS marker") == [{"marker": None}]
 
@@ -126,6 +136,18 @@ def artifact(archive_source, tools_for, tmp_path):
     manifest = store.backup(path, application={'id': 'native-test', 'schema_revision': '1'},
                             tools=tools_for(dsn))
     return path, manifest
+
+
+def test_restore_rejects_wrong_registry_pair(artifact, restore_database, restore_options,
+                                             tools_for, tmp_path):
+    path, manifest = artifact
+    assert manifest["objects"][0]["row_id"] == 1
+    manifest["objects"][0]["row_id"] = 101
+    (path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(IntegrityError, match="differs from archive manifest"):
+        restore_postgres_backup(path, restore_database, tmp_path / "wrong-pair",
+                                tools=tools_for(restore_database),
+                                verify_application=lambda tx: True, **restore_options)
 
 
 def test_native_archive_restores_whole_application_sql_and_payloads(

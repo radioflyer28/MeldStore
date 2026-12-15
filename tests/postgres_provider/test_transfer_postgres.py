@@ -165,6 +165,17 @@ def test_preflight_explicit_composite_and_schema_links(source, manifest, request
         preflight_sqlite_to_postgres(store, dsn, manifest=replace(
             plan, ddl=(*manifest.ddl, "CREATE TABLE pairs(ref BIGINT,public_id TEXT,"
                        "kind TEXT,revision BIGINT,record TEXT)")))
+    # Every column still references the right target, but separate constraints
+    # would let a local key and public identity point at different blobs.
+    split = plan.ddl[-1].replace(
+        "FOREIGN KEY(ref,public_id,kind,revision) "
+        "REFERENCES ms_blobs(row_id,id,schema_name,schema_version)",
+        "FOREIGN KEY(ref) REFERENCES ms_blobs(row_id), "
+        "FOREIGN KEY(public_id,kind,revision) REFERENCES ms_blobs(id,schema_name,schema_version)",
+    )
+    with pytest.raises(ValidationError, match="foreign keys"):
+        preflight_sqlite_to_postgres(store, dsn, manifest=replace(
+            plan, ddl=(*manifest.ddl, split)))
     db.sql("DROP TABLE pairs")
     db.sql("CREATE TABLE pairs(ref INTEGER REFERENCES ms_blobs)")
     with pytest.raises(ValidationError, match="explicitly"):
