@@ -13,6 +13,8 @@
 - Same-backend restores retain key pairs. For SQLite to PostgreSQL,
   [declare local references](docs/postgresql-transfer.md) and verify the
   application rows after mapping keys through public IDs.
+- See [format 2 qualification](docs/format-2-verification.md) for tested
+  deployment scope and [measured trade-offs](docs/evidence/catalog-formats-2026-12-15.md).
 - [Compare integer and text blob keys](docs/evidence/blob-keys-2026-12-15.md)
   on SQLite and PostgreSQL 17. That study used the historical format 1 baseline.
 

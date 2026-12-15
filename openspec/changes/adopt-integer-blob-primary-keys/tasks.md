@@ -33,7 +33,7 @@
 
 ## 6. Qualify the breaking release
 
-- [ ] 6.1 Run a bounded comparison of production format 2 against frozen format 1 for short and UUID IDs on all adapters. Record space, indexes, reads, write rates, variability and regressions separately from the archived study. Verify identical public outcomes.
-- [ ] 6.2 Qualify format 2 end to end on disposable local SQLite and the pinned PostgreSQL 17 and RustFS deployment. Record exact revisions, topology, shared transaction failure, cutover, full recovery, interrupted publication, cleanup and any unqualified cases. Require passing integrated gates before release.
+- [x] 6.1 Run a bounded comparison of production format 2 against frozen format 1 for short and UUID IDs on all adapters. Record space, indexes, reads, write rates, variability and regressions separately from the archived study. Verify identical public outcomes.
+- [x] 6.2 Qualify format 2 end to end on disposable local SQLite and the pinned PostgreSQL 17 and RustFS deployment. Record exact revisions, topology, shared transaction failure, cutover, full recovery, interrupted publication, cleanup and any unqualified cases. Require passing integrated gates before release.
 - [x] 6.3 Update README, examples and release notes with the fresh-catalog requirement, SQL target changes and refusal of older catalogs and backups. Exercise the published examples against format 2 only.
-- [ ] 6.4 Run `uv run --frozen --extra test pytest`, `uv run --frozen --extra test ruff check .`, `uv build` and clean wheel/sdist installation smoke checks. Report skips, verify the pin and lockfile, and run `openspec validate adopt-integer-blob-primary-keys --strict`.
+- [x] 6.4 Run `uv run --frozen --extra test pytest`, `uv run --frozen --extra test ruff check .`, `uv build` and clean wheel/sdist installation smoke checks. Report skips, verify the pin and lockfile, and run `openspec validate adopt-integer-blob-primary-keys --strict`.

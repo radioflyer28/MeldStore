@@ -13,6 +13,9 @@ For local SQL relationships use [explicit integer keys](docs/contracts.md)
 as shown in the [dataset example](examples/dataset_catalog.py). Use
 `REFERENCES ms_blobs(id)` for portable text IDs. Always name the column.
 
+See [format 2 qualification](docs/format-2-verification.md) and the
+[production layout comparison](docs/evidence/catalog-formats-2026-12-15.md).
+
 Status: S01-S09, including S06a, implemented and verified on Windows/Linux.
 Version `0.1.0rc3` is the current published GitHub prerelease; it is not a PyPI release.
 See [0.1.0rc3 release notes](docs/prerelease-0.1.0rc3.md) for PostgreSQL metadata and recovery.

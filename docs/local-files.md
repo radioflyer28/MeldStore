@@ -155,14 +155,14 @@ raises `IntegrityError`. Source-open failures preserve ordinary filesystem error
 
 ## Additive SQL extension and boundaries
 
-S01's `ms_format=1`, public identity table, and metadata tables are unchanged.
+The base catalog requires `ms_format=2`. Payload versions are independent.
 `Store.install_schema` explicitly installs a version-1 payload extension:
 
 - `ms_payload_format`: payload extension version marker.
 - `ms_payload_schemas`: explicit schema enrollment, distinguishing first install
   from missing/altered publication guards on reinstall.
 - `ms_prepared`: immutable completed-upload descriptors and schema FK.
-- `ms_objects`: unique blob-to-token association with restrictive SQL FKs.
+- `ms_objects` links each `blob_row_id` to a unique preparation token with restrictive SQL FKs.
 - Core insert and per-schema publication triggers.
 
 This requires no metadata-table rebuild and preserves application FK targets.

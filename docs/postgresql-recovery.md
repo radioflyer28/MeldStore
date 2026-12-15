@@ -10,8 +10,8 @@ source unchanged and use a fresh isolated destination for each attempt.
 Current integrated status and tested limits: [PostgreSQL qualification](postgresql-verification.md).
 
 PostgreSQL backups use a backend-tagged version-2 manifest, a native custom-format
-archive (`catalog.pgcustom`) and verified payload files. Existing SQLite version-1
-artifacts and `restore_backup` remain unchanged. A native database archive alone is
+archive (`catalog.pgcustom`) and verified payload files. SQLite uses a version-1
+envelope with the same mandatory catalog format 2 marker. A native database archive alone is
 not a complete MeldStore backup. The workflow requires trusted application SQL and
 a trusted artifact; native restore executes SQL from that artifact.
 

@@ -259,9 +259,9 @@ No payload integrity/durability or crash-safety claim follows from S01 tests.
 - **Handler encoding:** codec ID plus encoding version and decoding descriptor;
   added with payload descriptors in S02/S05, not inferred from schema version.
 
-Format-1 development catalogs are pre-release. Later format evolution must fail
-explicitly or use documented migrations; do not silently reinterpret these rows.
-PostgreSQL deployment remains a qualification target. Experimental native catalog
+Format 1 catalogs and backups from earlier prereleases are unsupported.
+Metadata migrations change schema versions only within a format 2 catalog.
+See the [format 2 verification record](format-2-verification.md) for deployment limits. Experimental native catalog
 DDL and SQL metadata parity are described in [PostgreSQL catalog connections](postgresql.md).
 Relational design is portable, but SQLite DDL, triggers, and affinity are not
 claimed to be byte-for-byte portable SQL.

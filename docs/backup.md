@@ -66,7 +66,7 @@ coordinates the payload and manifest itself. It does not call or substitute
 MeldDB's managed logical export: that separate upstream format intentionally
 excludes external tables and cannot restore a complete MeldStore catalog.
 
-## Artifact format 1
+## SQLite artifact envelope version 1 for catalog format 2
 
 ```text
 run-001/
