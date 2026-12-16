@@ -1,6 +1,5 @@
 """Strict metadata matrix completion and reproducible, sanitized evidence."""
 
-import json
 import math
 import os
 import platform
@@ -8,7 +7,7 @@ import random
 import sqlite3
 import subprocess
 import sys
-from importlib.metadata import PackageNotFoundError, distribution, version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import xxhash
@@ -25,9 +24,10 @@ from tools.qualification.interval_fixture import (
     profile_from,
 )
 from tools.qualification.measurements import latency
+from tools.qualification.provider import selected_revision, verify_provider
 
 ROOT = Path(__file__).resolve().parents[2]
-PIN = '01e27441d7512f85663c8a86986429d62a69bff9'
+PIN = selected_revision()
 
 
 def provenance():
@@ -38,9 +38,7 @@ def provenance():
         if name.startswith('meldstore.') and getattr(module, '__file__', None):
             if not Path(module.__file__).resolve().is_relative_to(ROOT / 'src' / 'meldstore'):
                 raise ValueError('Mixed MeldStore import roots')
-    provider = json.loads(distribution('melddb').read_text('direct_url.json') or '{}')
-    if provider.get('vcs_info', {}).get('commit_id') != PIN:
-        raise ValueError('Installed MeldDB differs from exact qualified pin')
+    pin = verify_provider()
     files = sorted({*ROOT.glob('src/meldstore/**/*.py'), *ROOT.glob('tools/qualification/*.py'),
                     ROOT / 'tools/qualify_intervals.py', ROOT / 'tools/qualify_local.py',
                     ROOT / 'tools/postgres_lab.py', ROOT / 'tools/s3_lab.py', ROOT / 'uv.lock'})
@@ -53,7 +51,7 @@ def provenance():
     return {'revision': subprocess.check_output(
                 ['git', '-c', f'safe.directory={ROOT.as_posix()}', '-c', 'core.bare=false',
                  '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True, timeout=10).strip(),
-            'provider': PIN, 'python': platform.python_version(), 'os': platform.system(),
+            'provider': pin, 'python': platform.python_version(), 'os': platform.system(),
             'architecture': platform.machine(), 'import_root_verified': True,
             'os_release': platform.release(), 'processor': platform.processor(),
             'logical_cpus': os.cpu_count(), 'sqlite_version': sqlite3.sqlite_version,

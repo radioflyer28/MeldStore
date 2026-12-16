@@ -9,19 +9,17 @@ import sqlite3
 import subprocess
 import sys
 import time
-from importlib.metadata import distribution, version
+from importlib.metadata import version
 from pathlib import Path
 
 import xxhash
 
+from tools.qualification.provider import verify_provider
+
 
 def provenance():
     root = Path(__file__).resolve().parents[2]
-    source = json.loads(distribution('melddb').read_text('direct_url.json') or '{}')
-    pin = source.get('vcs_info', {}).get('commit_id')
-    expected = '01e27441d7512f85663c8a86986429d62a69bff9'
-    if pin != expected:
-        raise RuntimeError('Installed MeldDB does not match the qualified exact revision')
+    pin = verify_provider()
     git = ['git', '-c', f'safe.directory={root.as_posix()}', '-c', 'core.bare=false', '-C', str(root)]
     revision = subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
     dirty = bool(subprocess.check_output([*git, 'status', '--porcelain'], text=True))

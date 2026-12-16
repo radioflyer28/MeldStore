@@ -26,6 +26,20 @@ from melddb.errors import (
 )
 
 
+def test_json_loader_across_connections(pg, caplog):
+    caplog.set_level("WARNING", logger="psycopg")
+    for _ in range(2):
+        db = pg.connect()
+        row = db.sql(
+            """SELECT '{"n":9007199254740991}'::json AS sample, '[1.25,null]'::jsonb AS values_json""",
+            write=False,
+        )[0]
+        assert row == {"sample": {"n": 2**53 - 1}, "values_json": [1.25, None]}
+        assert type(row["sample"]["n"]) is int
+    assert not any(record.name.startswith("psycopg") and "closure" in record.message.lower()
+                   for record in caplog.records)
+
+
 def install(db):
     db.sql("CREATE TABLE app_parent(id INTEGER PRIMARY KEY, label TEXT NOT NULL)")
     db.sql("CREATE TABLE app_child(id INTEGER PRIMARY KEY, parent INTEGER REFERENCES app_parent(id))")

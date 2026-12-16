@@ -276,7 +276,7 @@ def test_checkpoint_prefix_validates_without_qualifying(tmp_path):
     assert report['status'] == 'incomplete' and not report['full_metadata_qualified']
 
 
-@pytest.mark.parametrize('damage', ['checksum', 'samples', 'provenance', 'profile', 'seed', 'schedule',
+@pytest.mark.parametrize('damage', ['checksum', 'samples', 'provenance', 'provider', 'profile', 'seed', 'schedule',
     'partition', 'chronology', 'session_service', 'session_provenance', 'session_limits',
     'session_cleanup', 'session_continuity', 'execution', 'cleanup', 'active', 'legacy', 'eligibility'])
 def test_resume_rejects_corrupt_or_incompatible_checkpoints(tmp_path, damage):
@@ -291,6 +291,8 @@ def test_resume_rejects_corrupt_or_incompatible_checkpoints(tmp_path, damage):
         report['cells'][0]['queries'][0]['samples_seconds'].pop()
     elif damage == 'provenance':
         expected_provenance['python'] = 'different'
+    elif damage == 'provider':
+        expected_provenance['provider'] = '0' * 40
     elif damage == 'profile':
         report['profile']['samples'] = 1
     elif damage == 'seed':

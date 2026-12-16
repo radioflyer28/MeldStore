@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Update the MeldDB Git pin to `4eebe57bcb0e3c64669c32917fd79eef608976ad`
+  for the PostgreSQL JSON loader fix and managed structural checks.
+  Qualification now verifies the provider before starting disposable services.
+  [Prepare the historical study](docs/catalog-controls.md#frozen-integer-key-study)
+  before running the test suite in a fresh environment.
+
 - **Breaking** — create a new format 2 catalog and fresh storage. Format 1
   catalogs and backups are refused without conversion. The prerelease writer
   is retained for [historical tests](docs/catalog-controls.md) only.

@@ -2,15 +2,14 @@
 
 import os
 import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pytest
 
 from meldstore import Catalog
-from tools.qualification.catalog_controls import extract_study
 from tools.qualification.key_fixture import Layout
+from tools.qualification.study_environment import study_python
 
 
 @pytest.mark.parametrize("layout", list("ABC"))
@@ -29,11 +28,11 @@ def test_frozen_study_suite():
     scratch.mkdir(exist_ok=True)
     suite = "tests/qualification/test_blob_keys.py"
     with TemporaryDirectory(dir=scratch) as tmp:
-        extract_study(tmp)
+        python = study_python(tmp, offline=True)
         env = os.environ.copy()
         env.pop("PYTEST_ADDOPTS", None)
         subprocess.run(
-            [sys.executable, "-I", "-c",
+            [python, "-I", "-c",
              "import sys, pytest; sys.path[:0] = ['src', '.']; sys.exit(pytest.main(sys.argv[1:]))",
              suite, "-q", "--tb=short"],
             cwd=tmp, env=env, check=True, timeout=180,
