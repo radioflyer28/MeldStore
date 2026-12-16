@@ -28,6 +28,7 @@ These are validation records, separate from usage guides and proposed plans.
 - [Transaction-scoped bulk SQL adoption](../melddb-transaction-scoped-bulk-sql-verification.md).
 - [PostgreSQL provider qualification](../postgresql-provider-verification.md).
 - [PostgreSQL deployment qualification](../postgresql-verification.md).
+- [Format 2 provider adoption and qualification](melddb-postgresql-hardening-2026-12-16.md) (2026-12-16).
 
 ## Workloads and tuning
 

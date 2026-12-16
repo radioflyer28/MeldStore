@@ -14,11 +14,11 @@
 
 ## 3. Qualify the exact checkout
 
-- [ ] 3.1 Run frozen uv tests and Ruff including direct SQLite and MeldDB SQLite, format 2 key integrity and historical controls. Record skips explicitly.
+- [x] 3.1 Run frozen uv tests and Ruff including direct SQLite and MeldDB SQLite, format 2 key integrity and historical controls. Record skips explicitly.
 - [x] 3.2 Run the disposable PostgreSQL 17 and RustFS deployment suite and S3 lab. Verify transaction rollback, interrupted publication, offline cutover, native restore, integrity checks and no-overwrite failures.
-- [ ] 3.3 Run bounded synthetic representative smoke and interval pause/resume smoke on the new revision. Verify the recorded provider and clean source provenance.
-- [ ] 3.4 Build with uv and smoke-test isolated wheel and sdist installs for core, formats and PostgreSQL, verifying the dependency and installed commit.
-- [ ] 3.5 Record scoped evidence and limitations in a new linked verification record, update the unreleased changelog and refresh the provider follow-ups in the implementation plan. Distinguish the released writer from the frozen study in the catalog controls guide and validate the change strictly. Preserve all dated evidence.
+- [x] 3.3 Run bounded synthetic representative smoke and interval pause/resume smoke on the new revision. Verify the recorded provider and clean source provenance.
+- [x] 3.4 Build with uv and smoke-test isolated wheel and sdist installs for core, formats and PostgreSQL, verifying the dependency and installed commit.
+- [x] 3.5 Record scoped evidence and limitations in a new linked verification record, update the unreleased changelog and refresh the provider follow-ups in the implementation plan. Distinguish the released writer from the frozen study in the catalog controls guide and validate the change strictly. Preserve all dated evidence.
 
 ## Workflow follow-up
 

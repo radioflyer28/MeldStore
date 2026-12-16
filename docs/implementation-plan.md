@@ -382,8 +382,8 @@ Remaining follow-ups from the measured workload:
 
 The development checkout now pins MeldDB at `4eebe57`, which includes the
 PostgreSQL JSON loader fix and managed structural inspection. MeldStore still
-validates its own SQL catalog. The existing shared contract covers exact
-provider qualification. Keep meld-platform-specs local-only.
+validates its own SQL catalog. See the [provider verification record](evidence/melddb-postgresql-hardening-2026-12-16.md).
+The existing shared contract covers exact provider qualification. Keep meld-platform-specs local-only.
 
 Repeat the full synthetic payload trial with format 2 and the selected provider
 before making new scale claims. Keep this trial separate from the earlier
