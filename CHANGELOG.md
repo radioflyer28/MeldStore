@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.2.0rc1 — release candidate (unpublished)
+
+- [Read the candidate notes](docs/user-guide/prerelease-0.2.0rc1.md) before
+  creating a new format 2 store. Keep old catalogs with their matching release.
+- Batch `Store.find()` record retrieval in groups of up to 256 selected IDs
+  while preserving ordering and pagination. See [metadata queries](docs/metadata.md).
+
 - [Full format 2 qualification](docs/evidence/format-2-workload-2026-12-16.md)
   passed on one Windows host with PostgreSQL 17.11 and RustFS. Each catalog
   adapter processed 100 synthetic files and 300,000 application links.
