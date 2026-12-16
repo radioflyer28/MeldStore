@@ -8,10 +8,12 @@ in an isolated child process. The child checks its import directory and
 catalog version. A missing Git object fails setup. Use a checkout containing
 the pinned release commit. CI fetches history for the two jobs that need it.
 
-The writer runs with the test checkout's frozen uv dependencies. At capture
-the release and test checkout both pin MeldDB at
-`01e27441d7512f85663c8a86986429d62a69bff9`. These are reproducible logical
-inputs. Object names, paths, tokens, credentials and database bytes can vary.
+The release writer uses the test checkout's frozen uv dependencies.
+The original release pinned MeldDB at
+`01e27441d7512f85663c8a86986429d62a69bff9`. The current test environment
+selects the provider from the development checkout. This verifies the old
+writer's logical inputs under the current provider. Object names, paths, tokens,
+credentials and database bytes can vary.
 All catalogs, synthetic payloads and whole-store artifacts are temporary.
 
 | Public ID | Handler | User field `row_id` | Metadata version | Application link numbers |
@@ -34,9 +36,24 @@ uv run --frozen --extra test --group postgres-test python tools/postgres_lab.py 
 
 The controls establish the origin and contents of historical inputs.
 They do not promise that a later release can open or restore those inputs.
-Keep the historical writer independent of new runtime installers. For the
-planned format 2 break, test refusal before persistent changes using the
-same inputs. Leave old locations intact for their matching release.
+Keep the historical writer independent of new runtime installers. Format 2
+tests require refusal before persistent changes using the same inputs. Leave old locations intact for their matching release.
+
+## Frozen integer key study
+
+The study at `38b841e` checks the provider revision in its archived lockfile.
+Fetch the history containing that commit. From the checkout root, populate
+the uv cache for your current Python version before running the test suite.
+
+```console
+uv run --frozen --extra test python -m tools.qualification.study_environment
+uv run --frozen --extra test pytest tests/qualification/test_blob_keys.py
+```
+
+Repeat preparation after clearing the uv cache or changing interpreters.
+The test creates a disposable environment offline from the archived lock
+and runs the original suite with its own MeldDB dependency. A missing cached
+dependency fails setup. The release writer above uses the active test environment.
 
 ## Adding a future catalog version
 

@@ -235,7 +235,7 @@ wheels = [
 [[package]]
 name = "melddb"
 version = "0.1.0rc1"
-source = { git = "https://github.com/radioflyer28/melddb.git?rev=01e27441d7512f85663c8a86986429d62a69bff9#01e27441d7512f85663c8a86986429d62a69bff9" }
+source = { git = "https://github.com/radioflyer28/melddb.git?rev=4eebe57bcb0e3c64669c32917fd79eef608976ad#4eebe57bcb0e3c64669c32917fd79eef608976ad" }
 
 [[package]]
 name = "meldstore"
@@ -283,7 +283,7 @@ postgres-test = [
 requires-dist = [
     { name = "blosc2", marker = "extra == 'blosc2'", specifier = ">=3,<4" },
     { name = "build", marker = "extra == 'test'", specifier = ">=1" },
-    { name = "melddb", git = "https://github.com/radioflyer28/melddb.git?rev=01e27441d7512f85663c8a86986429d62a69bff9" },
+    { name = "melddb", git = "https://github.com/radioflyer28/melddb.git?rev=4eebe57bcb0e3c64669c32917fd79eef608976ad" },
     { name = "numpy", marker = "extra == 'blosc2'", specifier = ">=2.2,<3" },
     { name = "numpy", marker = "extra == 'numpy'", specifier = ">=2.2,<3" },
     { name = "obstore", specifier = ">=0.11,<0.12" },

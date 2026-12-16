@@ -81,6 +81,7 @@ lockfile unless dependency changes are in scope.
 
 ```console
 uv sync --frozen --extra test
+uv run --frozen --extra test python -m tools.qualification.study_environment
 uv run --extra test pytest
 uv run --extra test ruff check .
 ```

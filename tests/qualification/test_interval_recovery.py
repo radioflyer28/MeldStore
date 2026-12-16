@@ -8,12 +8,20 @@ from pathlib import Path
 import pytest
 
 from tools import recover_intervals as recovery
+from tools.qualification import interval_evidence
 from tools.qualification.evidence import write_report
 from tools.qualification.interval_checkpoint import load_checkpoint
 
 
 @pytest.fixture
-def interrupted(tmp_path, monkeypatch):
+def november_provider(monkeypatch):
+    # Replay both dated fixtures under the provider selected in November.
+    # The archived report itself must never choose what revision is trusted.
+    monkeypatch.setattr(interval_evidence, "PIN", "01e27441d7512f85663c8a86986429d62a69bff9")
+
+
+@pytest.fixture
+def interrupted(tmp_path, monkeypatch, november_provider):
     evidence = Path(__file__).resolve().parents[2] / 'docs/evidence/interval-checkpoint-smoke-2026-11-18.json'
     report = json.loads(evidence.read_bytes())
     report['sessions'] = report['sessions'][:1]
@@ -36,6 +44,19 @@ def interrupted(tmp_path, monkeypatch):
     monkeypatch.setattr(recovery, 'cleanup', lambda *args: None)
     monkeypatch.setattr(recovery, 'inspect_resource', lambda *args: None)
     return root / 'report.json', tmp_path / 'recovered', report
+
+
+def test_current_provider_rejects_historical_recovery(interrupted, monkeypatch):
+    from tools.qualification.provider import selected_revision
+
+    source, output, _ = interrupted
+    before = source.read_bytes()
+    monkeypatch.setattr(interval_evidence, "PIN", selected_revision())
+    monkeypatch.setattr(recovery, "cleanup", lambda *args: pytest.fail("unexpected cleanup"))
+    with pytest.raises(ValueError, match="Provenance changed"):
+        recovery.recover(source, output)
+    assert source.read_bytes() == before
+    assert not output.exists()
 
 
 def test_recovery_preserves_prefix_guard_and_source_and_can_resume(interrupted, monkeypatch):
@@ -287,7 +308,7 @@ def test_resume_rejects_damaged_recovery_attestation(interrupted, damage):
 
 
 
-def test_full_completion_rejects_missing_recovery_audit():
+def test_full_completion_rejects_missing_recovery_audit(november_provider):
     from tools.qualification.interval_evidence import complete
     path = Path(__file__).resolve().parents[2] / 'docs/evidence/interval-full-2026-11-20.json'
     report = json.loads(path.read_bytes())

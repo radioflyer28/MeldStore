@@ -11,7 +11,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
-    "melddb @ git+https://github.com/radioflyer28/melddb.git@01e27441d7512f85663c8a86986429d62a69bff9",
+    "melddb @ git+https://github.com/radioflyer28/melddb.git@4eebe57bcb0e3c64669c32917fd79eef608976ad",
     "obstore>=0.11,<0.12",
     "xxhash>=3.5,<4",
 ]

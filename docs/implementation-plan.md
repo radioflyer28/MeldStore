@@ -380,9 +380,12 @@ Remaining follow-ups from the measured workload:
    retries. Full-scale Linux, AWS and multi-host coordination remain separate
    qualification work; smaller Linux tests do not satisfy those gates.
 
-The meld-platform workset keeps provider findings coordinated. No shared contract
-or exact MeldDB pin change is needed for measurements using existing public
-APIs. MeldDB's separate next feature is stronger PostgreSQL structural inspection
-before broader managed-schema migration; a stable JSON loader is a smaller
-provider cleanup candidate. Keep meld-platform-specs local-only. Release and
-package publication remain separately authorized.
+The development checkout now pins MeldDB at `4eebe57`, which includes the
+PostgreSQL JSON loader fix and managed structural inspection. MeldStore still
+validates its own SQL catalog. The existing shared contract covers exact
+provider qualification. Keep meld-platform-specs local-only.
+
+Repeat the full synthetic payload trial with format 2 and the selected provider
+before making new scale claims. Keep this trial separate from the earlier
+format 1 results and the interval metadata runs. Release and publication
+remain separately authorized.

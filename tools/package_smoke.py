@@ -8,6 +8,11 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+if __package__:
+    from .qualification.provider import REPOSITORY, selected_revision
+else:
+    from qualification.provider import REPOSITORY, selected_revision
+
 
 def check_archive(artifact):
     """Inspect names before installation: no private inputs or local handoffs."""
@@ -49,7 +54,8 @@ def main():
         version = tomllib.load(stream)["project"]["version"]
     directory = args.dist_dir.resolve() if args.dist_dir else root / "dist"
     artifacts = release_artifacts(directory, version)
-    code = """
+    pin = selected_revision()
+    code = f"pin = {pin!r}\nrepo = {REPOSITORY!r}\n" + """
 import importlib.metadata
 import json
 from pathlib import Path
@@ -59,9 +65,10 @@ dependency = importlib.metadata.distribution('melddb')
 assert dependency.metadata['License-Expression'] == 'Apache-2.0'
 assert any(str(path).endswith('/licenses/LICENSE') for path in dependency.files)
 requirements = distribution.requires or []
-assert any('melddb @ git+https://github.com/radioflyer28/MeldDB.git@01e27441d7512f85663c8a86986429d62a69bff9'.lower() == requirement.lower() for requirement in requirements)
+assert any(f'melddb @ git+{repo}@{pin}'.lower() == requirement.lower() for requirement in requirements)
 origin = json.loads(dependency.read_text('direct_url.json'))
-assert origin['vcs_info']['commit_id'] == '01e27441d7512f85663c8a86986429d62a69bff9'
+assert origin['url'] in (repo, repo.removesuffix('.git'))
+assert origin['vcs_info']['vcs'] == 'git' and origin['vcs_info']['commit_id'] == pin
 assert distribution.metadata['License-Expression'] == 'Apache-2.0'
 assert any(str(path).endswith('/licenses/LICENSE') for path in distribution.files)
 assert not any(str(path).startswith('examples/') for path in distribution.files)

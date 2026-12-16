@@ -14,8 +14,13 @@ import sys
 import time
 from contextlib import ExitStack
 from datetime import datetime, timezone
-from importlib.metadata import distribution, version
+from importlib.metadata import version
 from pathlib import Path
+
+if __package__:
+    from .qualification.provider import REPOSITORY, verify_provider
+else:
+    from qualification.provider import REPOSITORY, verify_provider
 
 IMAGE = "postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675"
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,12 +31,14 @@ def docker(*args):
 
 
 def main():
-    import psycopg
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report-dir", type=Path, default=ROOT / ".qualification/postgres-provider")
     parser.add_argument('--with-rustfs', action='store_true',
                         help='Also qualify PostgreSQL/S3 identity and local coordinator admission')
     args = parser.parse_args()
+    pin = verify_provider()
+    import psycopg
+
     started = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     report = args.report_dir.resolve() / (started + "-" + secrets.token_hex(3))
     report.mkdir(parents=True)
@@ -44,7 +51,8 @@ def main():
         "started_utc": started, "image": IMAGE, "python": platform.python_version(),
         "platform": platform.system(), "psycopg": version("psycopg"),
         "psycopg_binary": version("psycopg-binary"), "pytest": version("pytest"),
-        "provider_source": json.loads(distribution("melddb").read_text("direct_url.json") or "{}"),
+        "provider_source": {"url": REPOSITORY, "vcs_info": {"vcs": "git", "commit_id": pin}},
+        "status": "incomplete",
         "scope": "provider and SQL catalog parity; payload deployment remains unqualified",
     }
     try:
@@ -79,8 +87,7 @@ def main():
         evidence['native_tools'] = {tool: docker('exec', name, tool, '--version')
                                     for tool in ('pg_dump', 'pg_restore', 'psql')}
         print("PostgreSQL ready: " + evidence["server_version"], flush=True)
-        print("Provider pin: " + evidence["provider_source"].get("vcs_info", {}).get("commit_id", "MISSING"),
-              flush=True)
+        print("Provider pin: " + pin, flush=True)
         test_environment = {**os.environ, "MELDSTORE_TEST_POSTGRES": dsn,
                             "MELDSTORE_PG_CONTAINER": name}
         selection = []
@@ -103,6 +110,7 @@ def main():
             *selection, "--postgres-provider-required", f"--junitxml={report / 'results.xml'}",
         ], cwd=ROOT, env=test_environment, check=False)
         evidence["pytest_exit_code"] = result.returncode
+        evidence["status"] = "passed" if result.returncode == 0 else "failed"
         return result.returncode
     finally:
         try:
