@@ -3,9 +3,10 @@
 [Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
 
 This development harness implements `qualify-postgresql-representative-workloads`.
-The corrected representative profile passed on all three adapters on 2026-12-15.
-See the [verification record](representative-workloads-verification.md) for
-measured results, topology limits and the original November run.
+The [format 2 qualification](evidence/format-2-workload-2026-12-16.md)
+passed all 103 operations on December 16 across the three adapters.
+See the [earlier format 1 trials](representative-workloads-verification.md)
+for the December 15 and original November measurements.
 
 Use uv with the locked test, Arrow and PostgreSQL extras:
 

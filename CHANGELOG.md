@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [Full format 2 qualification](docs/evidence/format-2-workload-2026-12-16.md)
+  passed on one Windows host with PostgreSQL 17.11 and RustFS. Each catalog
+  adapter processed 100 synthetic files and 300,000 application links.
+
 - Update the MeldDB Git pin to `4eebe57bcb0e3c64669c32917fd79eef608976ad`
   for the PostgreSQL JSON loader fix and managed structural checks.
   Qualification now verifies the provider before starting disposable services.

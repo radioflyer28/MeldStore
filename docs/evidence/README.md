@@ -34,6 +34,7 @@ These are validation records, separate from usage guides and proposed plans.
 
 | Verification record | Associated artifacts |
 | --- | --- |
+| [Full format 2 workload](format-2-workload-2026-12-16.md) | [December 16 report](representative-workloads-2026-12-16.json) |
 | [Representative payload workload](../representative-workloads-verification.md) | [Report](representative-workloads-2026-11-13.json), [corpus manifest](representative-corpus-2026-11-13.json), [source closeout](representative-source-closeout-2026-11-13.json) |
 | [Batched record loading](../batch-find-verification.md) | [Measurements](batch-find-2026-11-14.json), [checks](batch-find-checks-2026-11-14.json) |
 | [Interval query qualification](../interval-query-verification.md) | [Full report](interval-full-2026-11-20.json), [verification](interval-full-verification-2026-11-20.json), [aggregates](interval-full-aggregates-2026-11-20.json) |

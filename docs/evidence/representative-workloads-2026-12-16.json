@@ -1,0 +1,2714 @@
+{
+  "version": 1,
+  "status": "passed",
+  "profile": "representative",
+  "representative_qualified": true,
+  "adapters": {
+    "sqlite": {
+      "adapter": "sqlite",
+      "status": "passed",
+      "operations": [
+        {
+          "name": "import",
+          "bytes": 20038514268,
+          "status": "passed",
+          "seconds": 378.7044661999971,
+          "calls": {
+            "sql": 5400,
+            "storage.put": 100,
+            "storage.copy": 100,
+            "storage.delete": 100
+          }
+        },
+        {
+          "name": "relationship_load",
+          "rows": 300000,
+          "batch": 1000,
+          "status": "passed",
+          "seconds": 19.039906800004246,
+          "calls": {
+            "sql_many": 300,
+            "parameter_sets": 300000
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            0,
+            1
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.00014500000543193892,
+            "p95": 0.00026280000020051375
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 0.6551840999964043,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            120,
+            121
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.0007408000019495375,
+            "p95": 0.0009227999980794266
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 0.08915160000469768,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            30,
+            3000
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.695661999998265,
+            "p95": 0.945325499997125
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 86.34829299999546,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            0,
+            6120
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 1.458628199994564,
+            "p95": 2.005455200000142
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 171.63336300000083,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 100,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.09298830000625458,
+          "calls": {
+            "sql_many": 100,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 1000,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.0742099999988568,
+          "calls": {
+            "sql_many": 10,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 10000,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.07162590000370983,
+          "calls": {
+            "sql_many": 1,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "repeated_sql_sample",
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.09757389999867883,
+          "calls": {
+            "sql": 10000
+          }
+        },
+        {
+          "name": "alternative_index_build",
+          "status": "passed",
+          "seconds": 0.38636350000160746,
+          "calls": {
+            "sql": 1
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            0,
+            1
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.024204900000768248,
+            "p95": 0.03408140000101412
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 3.2422221999950125,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            120,
+            121
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.02490580000448972,
+            "p95": 0.044006300006003585
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 4.019676399999298,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            30,
+            3000
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.6756440000026487,
+            "p95": 0.913361500002793
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 84.50055280000379,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            0,
+            6120
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 1.5637207999970997,
+            "p95": 2.0669493000023067
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 180.03803550000157,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 100,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.1034083999984432,
+          "calls": {
+            "sql_many": 100,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 1000,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.08441610000591027,
+          "calls": {
+            "sql_many": 10,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 10000,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.08828019999782555,
+          "calls": {
+            "sql_many": 1,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "repeated_sql_sample",
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.17295839999860618,
+          "calls": {
+            "sql": 10000
+          }
+        },
+        {
+          "name": "shared_publication_rollback",
+          "status": "passed",
+          "seconds": 2.0587792999940575,
+          "calls": {
+            "sql": 345,
+            "sql_many": 1,
+            "parameter_sets": 2
+          }
+        },
+        {
+          "name": "export_verify",
+          "status": "passed",
+          "seconds": 269.74217709999357,
+          "calls": {
+            "sql": 2402,
+            "storage.get": 100
+          }
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 1,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0015599999969708733,
+                "p95": 0.0030673000001115724
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1095
+              },
+              "peak_rss_bytes": 43491328
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 93913088,
+          "sample_interval_seconds": 0.05,
+          "attempts": 2,
+          "successes": 2,
+          "conflicts": 0,
+          "errors": 0,
+          "seconds": 1.1546817000053125,
+          "calls": {}
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 2,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0025966999965021387,
+                "p95": 0.003241600003093481
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1095
+              },
+              "peak_rss_bytes": 43524096
+            },
+            {
+              "status": "passed",
+              "client": 1,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.002492500003427267,
+                "p95": 0.003122299996903166
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43659264
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 137965568,
+          "sample_interval_seconds": 0.05,
+          "attempts": 4,
+          "successes": 3,
+          "conflicts": 1,
+          "errors": 0,
+          "seconds": 1.1033001000032527,
+          "calls": {}
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 4,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0028576999975484796,
+                "p95": 0.004381599996122532
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43753472
+            },
+            {
+              "status": "passed",
+              "client": 1,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.002879300001950469,
+                "p95": 0.00454189999436494
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1095
+              },
+              "peak_rss_bytes": 43515904
+            },
+            {
+              "status": "passed",
+              "client": 2,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.002888900002290029,
+                "p95": 0.004915699995763134
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43626496
+            },
+            {
+              "status": "passed",
+              "client": 3,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.002890700001444202,
+                "p95": 0.005330200001480989
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43765760
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 51310592,
+          "sample_interval_seconds": 0.05,
+          "attempts": 8,
+          "successes": 5,
+          "conflicts": 3,
+          "errors": 0,
+          "seconds": 2.107012599997688,
+          "calls": {}
+        },
+        {
+          "name": "uncertain_publication",
+          "status": "passed",
+          "seconds": 2.2987885999973514,
+          "calls": {}
+        },
+        {
+          "name": "migration_dry_run",
+          "status": "passed",
+          "seconds": 0.30615669999679085,
+          "calls": {
+            "sql": 1600
+          }
+        },
+        {
+          "name": "migration_first_batch",
+          "status": "passed",
+          "seconds": 0.09944320000067819,
+          "calls": {
+            "sql": 62
+          }
+        },
+        {
+          "name": "migration_resume",
+          "status": "passed",
+          "seconds": 2.626537600001029,
+          "calls": {
+            "sql": 2214
+          }
+        },
+        {
+          "name": "interrupted_backup",
+          "status": "passed",
+          "seconds": 2.7232036999994307,
+          "calls": {}
+        },
+        {
+          "name": "backup",
+          "bytes": 20038514268,
+          "status": "passed",
+          "seconds": 313.7137322000053,
+          "calls": {}
+        },
+        {
+          "name": "corrupt_restore_refused",
+          "status": "passed",
+          "seconds": 3.3298604000010528,
+          "calls": {}
+        },
+        {
+          "name": "restore",
+          "status": "passed",
+          "seconds": 886.9985624999972,
+          "calls": {}
+        },
+        {
+          "name": "occupied_restore_refused",
+          "status": "passed",
+          "seconds": 0.003598800001782365,
+          "calls": {}
+        },
+        {
+          "name": "cutover_preflight",
+          "max_entries": 100,
+          "max_rows": 302000,
+          "status": "passed",
+          "seconds": 43.27917960000195,
+          "calls": {}
+        },
+        {
+          "name": "cutover",
+          "max_entries": 100,
+          "max_rows": 302000,
+          "status": "passed",
+          "seconds": 766.9894649000053,
+          "calls": {}
+        }
+      ],
+      "sampling_interval_seconds": 0.25,
+      "sampled_disk_bytes": 20718924387,
+      "resource_scope": "client RSS; variant staging/catalog/archive disk; corpus excluded",
+      "peak_rss_bytes": 463093760,
+      "sampled_service_volume_bytes": 67611021312,
+      "service_disk_unavailable_samples": 0,
+      "service_disk_unavailable_reason": null,
+      "call_count_scope": "Wrapped public APIs only; missing counts are unmeasured, not zero or wire round trips",
+      "service_resource_snapshot": {
+        "postgres": {
+          "memory_usage": "95.03MiB / 50.98GiB",
+          "cpu_percent": "0.00%"
+        },
+        "rustfs": {
+          "memory_usage": "576.3MiB / 50.98GiB",
+          "cpu_percent": "5.45%"
+        }
+      },
+      "elapsed_seconds": 3777.5219265999986,
+      "pid_recorded": false
+    },
+    "melddb": {
+      "adapter": "melddb",
+      "status": "passed",
+      "operations": [
+        {
+          "name": "import",
+          "bytes": 20038514268,
+          "status": "passed",
+          "seconds": 383.9581427000012,
+          "calls": {
+            "sql": 5400,
+            "storage.put": 100,
+            "storage.copy": 100,
+            "storage.delete": 100
+          }
+        },
+        {
+          "name": "relationship_load",
+          "rows": 300000,
+          "batch": 1000,
+          "status": "passed",
+          "seconds": 20.851489499997115,
+          "calls": {
+            "sql_many": 300,
+            "parameter_sets": 300000
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            0,
+            1
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.00016769999638199806,
+            "p95": 0.000371000001905486
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 0.03468129999964731,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            120,
+            121
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.0009149000034085475,
+            "p95": 0.0011813999954028986
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 0.6636148000034154,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            30,
+            3000
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.8639973000026657,
+            "p95": 1.1803597999969497
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 105.8618065000046,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            0,
+            6120
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_start (start_time<?)"
+            },
+            {
+              "id": 19,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 23,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 27,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 1.716089200002898,
+            "p95": 2.2726782000027015
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 193.97176359999867,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 100,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.08368959999643266,
+          "calls": {
+            "sql_many": 100,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 1000,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.08115369999723043,
+          "calls": {
+            "sql_many": 10,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 10000,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.09682020000036573,
+          "calls": {
+            "sql_many": 1,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "repeated_sql_sample",
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.17231489999539917,
+          "calls": {
+            "sql": 10000
+          }
+        },
+        {
+          "name": "alternative_index_build",
+          "status": "passed",
+          "seconds": 0.4677028000005521,
+          "calls": {
+            "sql": 1
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            0,
+            1
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.0400558000037563,
+            "p95": 0.05151119999936782
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 5.421928900002968,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            120,
+            121
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.02499040000111563,
+            "p95": 0.041807699999480974
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 4.053070200003276,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            30,
+            3000
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.7195110000029672,
+            "p95": 1.0046849999998813
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 90.96754990000045,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            0,
+            6120
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "id": 10,
+              "parent": 0,
+              "notused": 205,
+              "detail": "SEARCH a USING INDEX app_interval_end (end_time>?)"
+            },
+            {
+              "id": 18,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH c USING COVERING INDEX sqlite_autoindex_app_configs_1 (id=?)"
+            },
+            {
+              "id": 22,
+              "parent": 0,
+              "notused": 45,
+              "detail": "SEARCH b USING COVERING INDEX sqlite_autoindex_ms_blobs_1 (id=?)"
+            },
+            {
+              "id": 26,
+              "parent": 0,
+              "notused": 0,
+              "detail": "USE TEMP B-TREE FOR GROUP BY"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 1.4111972999962745,
+            "p95": 1.8253904000011971
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 163.89535239999532,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 100,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.1364635999998427,
+          "calls": {
+            "sql_many": 100,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 1000,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.11344729999837,
+          "calls": {
+            "sql_many": 10,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 10000,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.11248000000341563,
+          "calls": {
+            "sql_many": 1,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "repeated_sql_sample",
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.20342439999512862,
+          "calls": {
+            "sql": 10000
+          }
+        },
+        {
+          "name": "shared_publication_rollback",
+          "status": "passed",
+          "seconds": 2.229048300003342,
+          "calls": {
+            "sql": 345,
+            "sql_many": 1,
+            "parameter_sets": 2
+          }
+        },
+        {
+          "name": "export_verify",
+          "status": "passed",
+          "seconds": 256.0326056999984,
+          "calls": {
+            "sql": 2402,
+            "storage.get": 100
+          }
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 1,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0012379999971017241,
+                "p95": 0.0017249999946216121
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1095
+              },
+              "peak_rss_bytes": 44019712
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 94232576,
+          "sample_interval_seconds": 0.05,
+          "attempts": 2,
+          "successes": 2,
+          "conflicts": 0,
+          "errors": 0,
+          "seconds": 0.5696667000011075,
+          "calls": {}
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 2,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0011613999959081411,
+                "p95": 0.0018268000058014877
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43679744
+            },
+            {
+              "status": "passed",
+              "client": 1,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0012090999953215942,
+                "p95": 0.001861800003098324
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1095
+              },
+              "peak_rss_bytes": 43872256
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 137789440,
+          "sample_interval_seconds": 0.05,
+          "attempts": 4,
+          "successes": 3,
+          "conflicts": 1,
+          "errors": 0,
+          "seconds": 0.6522857999952976,
+          "calls": {}
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 4,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0014279999959398992,
+                "p95": 0.0024341999960597605
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43810816
+            },
+            {
+              "status": "passed",
+              "client": 1,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0015305999986594543,
+                "p95": 0.0023194999957922846
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1095
+              },
+              "peak_rss_bytes": 43589632
+            },
+            {
+              "status": "passed",
+              "client": 2,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0017403000019839965,
+                "p95": 0.002375600000959821
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43978752
+            },
+            {
+              "status": "passed",
+              "client": 3,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.0015980000025592744,
+                "p95": 0.0026292999973520637
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 1087
+              },
+              "peak_rss_bytes": 43847680
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 225452032,
+          "sample_interval_seconds": 0.05,
+          "attempts": 8,
+          "successes": 5,
+          "conflicts": 3,
+          "errors": 0,
+          "seconds": 1.3514453999960097,
+          "calls": {}
+        },
+        {
+          "name": "uncertain_publication",
+          "status": "passed",
+          "seconds": 2.119689199993445,
+          "calls": {}
+        },
+        {
+          "name": "migration_dry_run",
+          "status": "passed",
+          "seconds": 0.18590260000200942,
+          "calls": {
+            "sql": 1600
+          }
+        },
+        {
+          "name": "migration_first_batch",
+          "status": "passed",
+          "seconds": 0.07332599999790546,
+          "calls": {
+            "sql": 62
+          }
+        },
+        {
+          "name": "migration_resume",
+          "status": "passed",
+          "seconds": 1.8499699000021792,
+          "calls": {
+            "sql": 2214
+          }
+        },
+        {
+          "name": "interrupted_backup",
+          "status": "passed",
+          "seconds": 5.832848099998955,
+          "calls": {}
+        },
+        {
+          "name": "backup",
+          "bytes": 20038514268,
+          "status": "passed",
+          "seconds": 288.2454832000003,
+          "calls": {}
+        },
+        {
+          "name": "corrupt_restore_refused",
+          "status": "passed",
+          "seconds": 2.078820700000506,
+          "calls": {}
+        },
+        {
+          "name": "restore",
+          "status": "passed",
+          "seconds": 827.1953831999999,
+          "calls": {}
+        },
+        {
+          "name": "occupied_restore_refused",
+          "status": "passed",
+          "seconds": 0.003438899999309797,
+          "calls": {}
+        },
+        {
+          "name": "cutover_preflight",
+          "max_entries": 100,
+          "max_rows": 302000,
+          "status": "passed",
+          "seconds": 41.72214689999964,
+          "calls": {}
+        },
+        {
+          "name": "cutover",
+          "max_entries": 100,
+          "max_rows": 302000,
+          "status": "passed",
+          "seconds": 724.4249765000059,
+          "calls": {}
+        }
+      ],
+      "sampling_interval_seconds": 0.25,
+      "sampled_disk_bytes": 20718924390,
+      "resource_scope": "client RSS; variant staging/catalog/archive disk; corpus excluded",
+      "peak_rss_bytes": 463429632,
+      "sampled_service_volume_bytes": 89585561600,
+      "service_disk_unavailable_samples": 0,
+      "service_disk_unavailable_reason": null,
+      "call_count_scope": "Wrapped public APIs only; missing counts are unmeasured, not zero or wire round trips",
+      "service_resource_snapshot": {
+        "postgres": {
+          "memory_usage": "96.29MiB / 50.98GiB",
+          "cpu_percent": "4.60%"
+        },
+        "rustfs": {
+          "memory_usage": "589.7MiB / 50.98GiB",
+          "cpu_percent": "2.96%"
+        }
+      },
+      "elapsed_seconds": 3660.168974299995,
+      "pid_recorded": false
+    },
+    "postgres": {
+      "adapter": "postgres",
+      "status": "passed",
+      "operations": [
+        {
+          "name": "import",
+          "bytes": 20038514268,
+          "status": "passed",
+          "seconds": 374.8972556000008,
+          "calls": {
+            "sql": 20800,
+            "storage.put": 100,
+            "storage.copy": 100,
+            "storage.delete": 100
+          }
+        },
+        {
+          "name": "relationship_load",
+          "rows": 300000,
+          "batch": 1000,
+          "status": "passed",
+          "seconds": 38.663847600000736,
+          "calls": {
+            "sql_many": 300,
+            "parameter_sets": 300000
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            0,
+            1
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "GroupAggregate  (cost=19.04..19.06 rows=1 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  Sort  (cost=19.04..19.04 rows=1 width=10)"
+            },
+            {
+              "QUERY PLAN": "        Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "        ->  Nested Loop  (cost=8.60..19.03 rows=1 width=10)"
+            },
+            {
+              "QUERY PLAN": "              ->  Hash Join  (cost=8.45..10.84 rows=1 width=19)"
+            },
+            {
+              "QUERY PLAN": "                    Hash Cond: (b.id = (a.blob_id)::text)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash  (cost=8.44..8.44 rows=1 width=19)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Index Scan using app_interval_start on app_intervals a  (cost=0.42..8.44 rows=1 width=19)"
+            },
+            {
+              "QUERY PLAN": "                                Index Cond: ((start_time < '2026-01-01T00:00:01.000000Z'::text) AND (end_time > '2026-01-01T00:00:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "              ->  Index Only Scan using app_configs_pkey on app_configs c  (cost=0.15..8.17 rows=1 width=32)"
+            },
+            {
+              "QUERY PLAN": "                    Index Cond: (id = a.config_id)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.0027065000031143427,
+            "p95": 0.003693099999509286
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 0.7913717000046745,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            120,
+            121
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "Sort  (cost=4794.07..4794.32 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  HashAggregate  (cost=4789.74..4790.74 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "        Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "        ->  Hash Join  (cost=129.53..4761.01 rows=5746 width=10)"
+            },
+            {
+              "QUERY PLAN": "              Hash Cond: ((a.blob_id)::text = b.id)"
+            },
+            {
+              "QUERY PLAN": "              ->  Hash Join  (cost=126.28..4742.05 rows=5746 width=10)"
+            },
+            {
+              "QUERY PLAN": "                    Hash Cond: (a.config_id = c.id)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Bitmap Heap Scan on app_intervals a  (cost=96.48..4697.09 rows=5746 width=19)"
+            },
+            {
+              "QUERY PLAN": "                          Recheck Cond: ((start_time < '2026-01-01T00:02:01.000000Z'::text) AND (end_time > '2026-01-01T00:02:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                          ->  Bitmap Index Scan on app_interval_start  (cost=0.00..95.04 rows=5746 width=0)"
+            },
+            {
+              "QUERY PLAN": "                                Index Cond: ((start_time < '2026-01-01T00:02:01.000000Z'::text) AND (end_time > '2026-01-01T00:02:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash  (cost=18.80..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Seq Scan on app_configs c  (cost=0.00..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "              ->  Hash  (cost=2.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.003502300001855474,
+            "p95": 0.004691299996920861
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 0.9333628999957,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            30,
+            3000
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "Finalize GroupAggregate  (cost=7809.28..7834.61 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  Gather Merge  (cost=7809.28..7832.61 rows=200 width=18)"
+            },
+            {
+              "QUERY PLAN": "        Workers Planned: 2"
+            },
+            {
+              "QUERY PLAN": "        ->  Sort  (cost=6809.25..6809.50 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "              Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "              ->  Partial HashAggregate  (cost=6804.93..6805.93 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "                    Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash Join  (cost=33.05..6497.20 rows=61546 width=10)"
+            },
+            {
+              "QUERY PLAN": "                          Hash Cond: ((a.blob_id)::text = b.id)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash Join  (cost=29.80..6325.55 rows=61546 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                Hash Cond: (a.config_id = c.id)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Parallel Seq Scan on app_intervals a  (cost=0.00..6133.41 rows=61546 width=19)"
+            },
+            {
+              "QUERY PLAN": "                                      Filter: ((start_time < '2026-01-01T00:50:00.000000Z'::text) AND (end_time > '2026-01-01T00:00:30.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                                ->  Hash  (cost=18.80..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                                      ->  Seq Scan on app_configs c  (cost=0.00..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash  (cost=2.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.04943069999717409,
+            "p95": 0.05927189999783877
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 6.982563899997331,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "start",
+          "selectivity": [
+            0,
+            6120
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "Finalize GroupAggregate  (cost=8448.34..8473.67 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  Gather Merge  (cost=8448.34..8471.67 rows=200 width=18)"
+            },
+            {
+              "QUERY PLAN": "        Workers Planned: 2"
+            },
+            {
+              "QUERY PLAN": "        ->  Sort  (cost=7448.31..7448.56 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "              Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "              ->  Partial HashAggregate  (cost=7443.99..7444.99 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "                    Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash Join  (cost=33.05..6828.25 rows=123149 width=10)"
+            },
+            {
+              "QUERY PLAN": "                          Hash Cond: ((a.blob_id)::text = b.id)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash Join  (cost=29.80..6488.04 rows=123149 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                Hash Cond: (a.config_id = c.id)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Parallel Seq Scan on app_intervals a  (cost=0.00..6133.41 rows=123149 width=19)"
+            },
+            {
+              "QUERY PLAN": "                                      Filter: ((start_time < '2026-01-01T01:42:00.000000Z'::text) AND (end_time > '2026-01-01T00:00:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                                ->  Hash  (cost=18.80..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                                      ->  Seq Scan on app_configs c  (cost=0.00..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash  (cost=2.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.06933720000233734,
+            "p95": 0.08939570000075037
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 9.510142600003746,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 100,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.9936671999967075,
+          "calls": {
+            "sql_many": 100,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 1000,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.6724009999961709,
+          "calls": {
+            "sql_many": 10,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 10000,
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 0.7534452999971109,
+          "calls": {
+            "sql_many": 1,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "repeated_sql_sample",
+          "rows": 10000,
+          "index": "start",
+          "status": "passed",
+          "seconds": 9.048599399997329,
+          "calls": {
+            "sql": 10000
+          }
+        },
+        {
+          "name": "alternative_index_build",
+          "status": "passed",
+          "seconds": 0.46384060000127647,
+          "calls": {
+            "sql": 1
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            0,
+            1
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "GroupAggregate  (cost=19.04..19.06 rows=1 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  Sort  (cost=19.04..19.04 rows=1 width=10)"
+            },
+            {
+              "QUERY PLAN": "        Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "        ->  Nested Loop  (cost=8.60..19.03 rows=1 width=10)"
+            },
+            {
+              "QUERY PLAN": "              ->  Hash Join  (cost=8.45..10.84 rows=1 width=19)"
+            },
+            {
+              "QUERY PLAN": "                    Hash Cond: (b.id = (a.blob_id)::text)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash  (cost=8.44..8.44 rows=1 width=19)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Index Scan using app_interval_start on app_intervals a  (cost=0.42..8.44 rows=1 width=19)"
+            },
+            {
+              "QUERY PLAN": "                                Index Cond: ((start_time < '2026-01-01T00:00:01.000000Z'::text) AND (end_time > '2026-01-01T00:00:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "              ->  Index Only Scan using app_configs_pkey on app_configs c  (cost=0.15..8.17 rows=1 width=32)"
+            },
+            {
+              "QUERY PLAN": "                    Index Cond: (id = a.config_id)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.003620700001192745,
+            "p95": 0.004340100000263192
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 0.4197797000015271,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            120,
+            121
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "Sort  (cost=5383.47..5383.72 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  HashAggregate  (cost=5379.15..5380.15 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "        Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "        ->  Hash Join  (cost=129.46..5350.45 rows=5740 width=10)"
+            },
+            {
+              "QUERY PLAN": "              Hash Cond: ((a.blob_id)::text = b.id)"
+            },
+            {
+              "QUERY PLAN": "              ->  Hash Join  (cost=126.21..5331.49 rows=5740 width=10)"
+            },
+            {
+              "QUERY PLAN": "                    Hash Cond: (a.config_id = c.id)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Bitmap Heap Scan on app_intervals a  (cost=96.41..5286.55 rows=5740 width=19)"
+            },
+            {
+              "QUERY PLAN": "                          Recheck Cond: ((start_time < '2026-01-01T00:02:01.000000Z'::text) AND (end_time > '2026-01-01T00:02:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                          ->  Bitmap Index Scan on app_interval_start  (cost=0.00..94.97 rows=5740 width=0)"
+            },
+            {
+              "QUERY PLAN": "                                Index Cond: ((start_time < '2026-01-01T00:02:01.000000Z'::text) AND (end_time > '2026-01-01T00:02:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash  (cost=18.80..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Seq Scan on app_configs c  (cost=0.00..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "              ->  Hash  (cost=2.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                    ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.003961299997172318,
+            "p95": 0.004939500002365094
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 1.0043774000005214,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            30,
+            3000
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "Finalize GroupAggregate  (cost=8419.30..8444.63 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  Gather Merge  (cost=8419.30..8442.63 rows=200 width=18)"
+            },
+            {
+              "QUERY PLAN": "        Workers Planned: 2"
+            },
+            {
+              "QUERY PLAN": "        ->  Sort  (cost=7419.27..7419.52 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "              Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "              ->  Partial HashAggregate  (cost=7414.95..7415.95 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "                    Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash Join  (cost=33.05..7102.20 rows=62551 width=10)"
+            },
+            {
+              "QUERY PLAN": "                          Hash Cond: ((a.blob_id)::text = b.id)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash Join  (cost=29.80..6927.79 rows=62551 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                Hash Cond: (a.config_id = c.id)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Parallel Seq Scan on app_intervals a  (cost=0.00..6733.00 rows=62551 width=19)"
+            },
+            {
+              "QUERY PLAN": "                                      Filter: ((start_time < '2026-01-01T00:50:00.000000Z'::text) AND (end_time > '2026-01-01T00:00:30.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                                ->  Hash  (cost=18.80..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                                      ->  Seq Scan on app_configs c  (cost=0.00..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash  (cost=2.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.04710900000645779,
+            "p95": 0.058230600006936584
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 6.664950200000021,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "interval_query",
+          "index": "end",
+          "selectivity": [
+            0,
+            6120
+          ],
+          "warmup": 5,
+          "status": "passed",
+          "plan": [
+            {
+              "QUERY PLAN": "Finalize GroupAggregate  (cost=9067.13..9092.47 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "  Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "  ->  Gather Merge  (cost=9067.13..9090.47 rows=200 width=18)"
+            },
+            {
+              "QUERY PLAN": "        Workers Planned: 2"
+            },
+            {
+              "QUERY PLAN": "        ->  Sort  (cost=8067.11..8067.36 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "              Sort Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "              ->  Partial HashAggregate  (cost=8062.79..8063.79 rows=100 width=18)"
+            },
+            {
+              "QUERY PLAN": "                    Group Key: a.blob_id"
+            },
+            {
+              "QUERY PLAN": "                    ->  Hash Join  (cost=33.05..7437.79 rows=125000 width=10)"
+            },
+            {
+              "QUERY PLAN": "                          Hash Cond: ((a.blob_id)::text = b.id)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash Join  (cost=29.80..7092.50 rows=125000 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                Hash Cond: (a.config_id = c.id)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Parallel Seq Scan on app_intervals a  (cost=0.00..6733.00 rows=125000 width=19)"
+            },
+            {
+              "QUERY PLAN": "                                      Filter: ((start_time < '2026-01-01T01:42:00.000000Z'::text) AND (end_time > '2026-01-01T00:00:00.000000Z'::text))"
+            },
+            {
+              "QUERY PLAN": "                                ->  Hash  (cost=18.80..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                                      ->  Seq Scan on app_configs c  (cost=0.00..18.80 rows=880 width=32)"
+            },
+            {
+              "QUERY PLAN": "                          ->  Hash  (cost=2.00..2.00 rows=100 width=10)"
+            },
+            {
+              "QUERY PLAN": "                                ->  Seq Scan on ms_blobs b  (cost=0.00..2.00 rows=100 width=10)"
+            }
+          ],
+          "latency": {
+            "unit": "seconds",
+            "samples": 100,
+            "p50": 0.0661790000012843,
+            "p95": 0.0841214999963995
+          },
+          "successes": 100,
+          "errors": 0,
+          "seconds": 9.265101800003322,
+          "calls": {
+            "sql": 106
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 100,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 1.0765944000013405,
+          "calls": {
+            "sql_many": 100,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 1000,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 1.1682100999969407,
+          "calls": {
+            "sql_many": 10,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "bulk_sample",
+          "batch": 10000,
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 0.8615120000031311,
+          "calls": {
+            "sql_many": 1,
+            "parameter_sets": 10000
+          }
+        },
+        {
+          "name": "repeated_sql_sample",
+          "rows": 10000,
+          "index": "end",
+          "status": "passed",
+          "seconds": 10.295527599999332,
+          "calls": {
+            "sql": 10000
+          }
+        },
+        {
+          "name": "shared_publication_rollback",
+          "status": "passed",
+          "seconds": 4.266737499994633,
+          "calls": {
+            "sql": 458,
+            "sql_many": 1,
+            "parameter_sets": 2
+          }
+        },
+        {
+          "name": "export_verify",
+          "status": "passed",
+          "seconds": 261.37704149999627,
+          "calls": {
+            "sql": 9302,
+            "storage.get": 100
+          }
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 1,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.06019460000243271,
+                "p95": 0.07330109999747947
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 5658
+              },
+              "peak_rss_bytes": 53014528
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 112816128,
+          "sample_interval_seconds": 0.05,
+          "attempts": 2,
+          "successes": 2,
+          "conflicts": 0,
+          "errors": 0,
+          "seconds": 7.300650099998165,
+          "calls": {}
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 2,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.05796250000275904,
+                "p95": 0.06891320000431733
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 5628
+              },
+              "peak_rss_bytes": 52981760
+            },
+            {
+              "status": "passed",
+              "client": 1,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.05780180000147084,
+                "p95": 0.06989540000358829
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 5658
+              },
+              "peak_rss_bytes": 53067776
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 165826560,
+          "sample_interval_seconds": 0.05,
+          "attempts": 4,
+          "successes": 3,
+          "conflicts": 1,
+          "errors": 0,
+          "seconds": 7.8993515000038315,
+          "calls": {}
+        },
+        {
+          "name": "concurrent_clients",
+          "clients": 4,
+          "status": "passed",
+          "results": [
+            {
+              "status": "passed",
+              "client": 0,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.059106900000188034,
+                "p95": 0.07377390000328887
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 5628
+              },
+              "peak_rss_bytes": 53399552
+            },
+            {
+              "status": "passed",
+              "client": 1,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.05892109999695094,
+                "p95": 0.07336450000002515
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 5628
+              },
+              "peak_rss_bytes": 53092352
+            },
+            {
+              "status": "passed",
+              "client": 2,
+              "shared_success": 1,
+              "shared_conflict": 0,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.05919449999782955,
+                "p95": 0.0729910000009113
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 5658
+              },
+              "peak_rss_bytes": 52920320
+            },
+            {
+              "status": "passed",
+              "client": 3,
+              "shared_success": 0,
+              "shared_conflict": 1,
+              "disjoint_success": 1,
+              "latency": {
+                "unit": "seconds",
+                "samples": 100,
+                "p50": 0.058690899997600354,
+                "p95": 0.07351509999716654
+              },
+              "warmup": 5,
+              "calls": {
+                "sql": 5628
+              },
+              "peak_rss_bytes": 53403648
+            }
+          ],
+          "sampled_aggregate_rss_bytes": 272474112,
+          "sample_interval_seconds": 0.05,
+          "attempts": 8,
+          "successes": 5,
+          "conflicts": 3,
+          "errors": 0,
+          "seconds": 8.795552399998996,
+          "calls": {}
+        },
+        {
+          "name": "uncertain_publication",
+          "status": "passed",
+          "seconds": 3.086859300005017,
+          "calls": {}
+        },
+        {
+          "name": "migration_dry_run",
+          "status": "passed",
+          "seconds": 7.612642100000812,
+          "calls": {
+            "sql": 6262
+          }
+        },
+        {
+          "name": "migration_first_batch",
+          "status": "passed",
+          "seconds": 0.5218944000007468,
+          "calls": {
+            "sql": 318
+          }
+        },
+        {
+          "name": "migration_resume",
+          "status": "passed",
+          "seconds": 11.966348599999037,
+          "calls": {
+            "sql": 7505
+          }
+        },
+        {
+          "name": "interrupted_backup",
+          "status": "passed",
+          "seconds": 1.1727417000001878,
+          "calls": {}
+        },
+        {
+          "name": "backup",
+          "bytes": 20038514268,
+          "status": "passed",
+          "seconds": 282.2096085999947,
+          "calls": {}
+        },
+        {
+          "name": "corrupt_restore_refused",
+          "status": "passed",
+          "seconds": 1.0793088000064017,
+          "calls": {}
+        },
+        {
+          "name": "restore",
+          "status": "passed",
+          "seconds": 909.5273410000009,
+          "calls": {}
+        },
+        {
+          "name": "occupied_restore_refused",
+          "status": "passed",
+          "seconds": 0.003910499995981809,
+          "calls": {}
+        }
+      ],
+      "sampling_interval_seconds": 0.25,
+      "sampled_disk_bytes": 20339597606,
+      "resource_scope": "client RSS; variant staging/catalog/archive disk; corpus excluded",
+      "peak_rss_bytes": 83382272,
+      "sampled_service_volume_bytes": 89714708480,
+      "service_disk_unavailable_samples": 0,
+      "service_disk_unavailable_reason": null,
+      "call_count_scope": "Wrapped public APIs only; missing counts are unmeasured, not zero or wire round trips",
+      "service_resource_snapshot": {
+        "postgres": {
+          "memory_usage": "145.8MiB / 50.98GiB",
+          "cpu_percent": "0.02%"
+        },
+        "rustfs": {
+          "memory_usage": "503.5MiB / 50.98GiB",
+          "cpu_percent": "0.06%"
+        }
+      },
+      "elapsed_seconds": 2310.189575700002,
+      "pid_recorded": false
+    }
+  },
+  "limits": {
+    "memory_bytes": 4000000000,
+    "seconds": 21600.0,
+    "reserve_bytes": 2000000000
+  },
+  "provenance": {
+    "meldstore_revision": "f82184190edc4c63e2f373b3b9bb63405dbb1c55",
+    "working_tree_dirty": false,
+    "melddb_revision": "4eebe57bcb0e3c64669c32917fd79eef608976ad",
+    "python": "3.13.15",
+    "sqlite_version": "3.53.1",
+    "os": "Windows",
+    "os_release": "11",
+    "architecture": "AMD64",
+    "logical_cpus": 22,
+    "lock_xxh3_128": "4ae305c6d2db7d76b1440cc8d1b34a89",
+    "packages": {
+      "meldstore": "0.1.0rc3",
+      "pyarrow": "23.0.1",
+      "obstore": "0.11.1",
+      "xxhash": "3.8.1",
+      "psycopg": "3.3.8",
+      "psycopg-binary": "3.3.8"
+    },
+    "interpreter_implementation": "cpython",
+    "source_xxh3_128": {
+      "src/meldstore/__init__.py": "2c5cfc86d2138e0b622b1ddc1d7b49f2",
+      "src/meldstore/access.py": "56ec83d1d33d031849ecea6cc4fe255b",
+      "src/meldstore/backup.py": "5a107f0ee913b290d40adbdd06e02d37",
+      "src/meldstore/catalog.py": "0e68a257b8f1afbdcaa2ced7b3f15dbc",
+      "src/meldstore/dialect.py": "711a0f235c917cca479f69a2ba70948f",
+      "src/meldstore/encodings.py": "a3e34e13d727b31cfc0ab56e7eccef77",
+      "src/meldstore/errors.py": "dc0b836c13510398a88f472b4d972473",
+      "src/meldstore/exporting.py": "96f446617d768ce846802ed68881bd80",
+      "src/meldstore/handlers.py": "a9808231506f5c48cb6877008ef44388",
+      "src/meldstore/installation.py": "4f4375f21c9ad31fe8e1b764685a7316",
+      "src/meldstore/lifecycle.py": "7db596cc1bb110cfda1c20b03cc6e4b5",
+      "src/meldstore/maintenance.py": "70c6f0902ab0795dc440be8c40d5bda0",
+      "src/meldstore/metadata.py": "27f94f0348067a570eac80d9678dd0ff",
+      "src/meldstore/migrations.py": "d5fa47a54b8a215bce92b008e12edb32",
+      "src/meldstore/payload_catalog.py": "99166d9a327ecc467dce73494c66a448",
+      "src/meldstore/postgres.py": "8362acee928ddc6c683bc562af7c43de",
+      "src/meldstore/postgres_archive.py": "98b0cc76d6a79b08f59649200463256c",
+      "src/meldstore/postgres_coordination.py": "686612d131cfa256d4d83daf336465ee",
+      "src/meldstore/postgres_extensions.py": "224009743d42612773be988f17bf6682",
+      "src/meldstore/postgres_migrations.py": "335b7761015fdda21886dd6754c4cdb1",
+      "src/meldstore/postgres_schema.py": "23b6fec1a4b1885a649bdc9256290c32",
+      "src/meldstore/postgres_transfer.py": "49dd42c6d6c1d8838c56f913ddf9bed1",
+      "src/meldstore/query.py": "a8b5f3192e47ae0fc549b469424ab4b6",
+      "src/meldstore/s3.py": "65e77ebd1e55ee25e0f8781521443733",
+      "src/meldstore/schema.py": "2ffde9b8b284f312e5979081b010b811",
+      "src/meldstore/storage.py": "a772cc846e615d8c45d435c4ff1c48b3",
+      "src/meldstore/store.py": "2982e91cfb11284336c6bd6274949d75",
+      "tools/postgres_lab.py": "2b4758a69103554499b5bda6122bde8e",
+      "tools/qualification/__init__.py": "17b2be46dba0ebe0cbaa70fdda656ee4",
+      "tools/qualification/catalog_controls.py": "21c971c83de59f8a59b05b0ff69a58a3",
+      "tools/qualification/concurrency.py": "104c00d5922bb3170708bb3b0982b970",
+      "tools/qualification/corpus.py": "0d1a3905de997114f92dcbd982b1d376",
+      "tools/qualification/evidence.py": "c58e0529c02269c0c4f4198af443b38b",
+      "tools/qualification/execution.py": "653a0f35ddd7a692914a4222c0358425",
+      "tools/qualification/find_checks.py": "d08b499c082b42a598c918a6c2579838",
+      "tools/qualification/find_fixture.py": "74efcd30a326263c76445f046770c672",
+      "tools/qualification/fixture.py": "66d055a8d8551d4a09b7abdfb78c9677",
+      "tools/qualification/interval_checkpoint.py": "e1afe06067127496f6367b417315f779",
+      "tools/qualification/interval_evidence.py": "9207439b7cc73dde85eb5d2a5fb6160c",
+      "tools/qualification/interval_fixture.py": "5ac30963a495c8946e4c15fa224fb630",
+      "tools/qualification/interval_service.py": "0e1ffd964e8e71c336e6352b505bc972",
+      "tools/qualification/interval_worker.py": "ea973a48d791b866c445706566a3df7e",
+      "tools/qualification/key_evidence.py": "2964228186fd656d2d4913550d569b03",
+      "tools/qualification/key_fixture.py": "fc8a56ac8d76124f2704f902ac8a68c1",
+      "tools/qualification/key_measure.py": "fbefbadb29155a48f8b7ab8fe0cc7d3b",
+      "tools/qualification/key_probes.py": "68ec60fdd449cfb52a1422d043b74fd9",
+      "tools/qualification/measurements.py": "98a78765c16a4b1fba942a6679fe7667",
+      "tools/qualification/operations.py": "5b6a65b7784a31cd65fb6f4ca18b8907",
+      "tools/qualification/provider.py": "fc6b5f4b7caf12721fb35b769930ca26",
+      "tools/qualification/resources.py": "43bf6ea06a82a3ec4a47ce24873481d4",
+      "tools/qualification/runner.py": "9f3e02f75c53a9c5ba78ae5cd41524aa",
+      "tools/qualification/services.py": "29bca69d0bb41e875344266719cd59eb",
+      "tools/qualification/study_environment.py": "2b5b924fd939723e7cfaaa062edcf828",
+      "tools/qualification/workload.py": "e193ba56e19eeb8b8d12592273a4624b",
+      "tools/qualify_local.py": "ee87354b19f9158ba8db5a6e77b7e02e",
+      "tools/qualify_representative.py": "3766cb61b57de6b5dcb9eb17961e5af1",
+      "tools/s3_lab.py": "a96d76239b7846dbcf6d1a66791dda59"
+    }
+  },
+  "services": {
+    "postgres_image": "postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675",
+    "rustfs_image": "rustfs/rustfs:1.0.0-rc.6@sha256:97171b3d72cd47dc81000f92ea84de25608bfc35a94c965501afaeb5d99f6035",
+    "postgres_version": "17.11 (Debian 17.11-1.pgdg13+2)",
+    "native_tools": {
+      "pg_dump": "pg_dump (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)",
+      "pg_restore": "pg_restore (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)",
+      "psql": "psql (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)"
+    },
+    "client_policy": {
+      "request_timeout_seconds": 300.0,
+      "max_retries": 0
+    },
+    "topology": "loopback PostgreSQL/RustFS; one persistent single-host coordinator"
+  },
+  "preflight": {
+    "corpus_upper_bytes": 30000000000,
+    "host_required_bytes": 152000000000,
+    "docker_required_bytes": 122000000000,
+    "host_free_bytes": 578866540544,
+    "docker_free_bytes": 903393038336,
+    "reserve_bytes": 2000000000
+  },
+  "corpus": {
+    "files": 100,
+    "bytes": 20038514268,
+    "min_bytes": 103161284,
+    "max_bytes": 297494487,
+    "relationships": 300000,
+    "seed": 20261112
+  },
+  "execution": {
+    "idle_sleep_hold": true,
+    "maximum_scheduling_gap_seconds": 1.017892837524414,
+    "gap_limit_seconds": 30,
+    "continuity_lost": false,
+    "scope": "Idle sleep only; explicit sleep and lid-close remain possible"
+  },
+  "elapsed_seconds": 10184.585389199994
+}
