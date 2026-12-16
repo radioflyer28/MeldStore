@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from .dialect import POSTGRES, postgres_name
 from .errors import SchemaConflictError, ValidationError
-from .installation import _literal
+from .installation import FORMAT_VERSION, _literal, verify_installed
 from .schema import BlobSchema
 from .schema import quote_identifier as q
 
@@ -66,7 +66,7 @@ CORE = [
     table(
         "ms_format",
         "singleton BIGINT NOT NULL PRIMARY KEY CHECK(singleton=1), "
-        "version BIGINT NOT NULL CHECK(version=1)",
+        f"version BIGINT NOT NULL CHECK(version={FORMAT_VERSION})",
     ),
     table(
         "ms_schemas",
@@ -75,18 +75,19 @@ CORE = [
     ),
     table(
         "ms_blobs",
-        f"id {TEXT} NOT NULL PRIMARY KEY CHECK(length(id)>0), "
+        "row_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, "
+        f"id {TEXT} NOT NULL UNIQUE CHECK(length(id)>0), "
         f"schema_name {TEXT} NOT NULL, schema_version BIGINT NOT NULL, "
         f"state {TEXT} NOT NULL DEFAULT 'publishing' "
         "CHECK(state IN ('publishing','ready','pending_delete')), "
-        "UNIQUE(id,schema_name,schema_version), FOREIGN KEY(schema_name,schema_version) "
+        "UNIQUE(id,schema_name,schema_version), UNIQUE(row_id,id,schema_name,schema_version), FOREIGN KEY(schema_name,schema_version) "
         "REFERENCES ms_schemas(name,version) ON UPDATE RESTRICT ON DELETE RESTRICT",
     ),
     *guard(
         "ms_blob_identity",
         "ms_blobs",
         "UPDATE",
-        "NEW.id IS DISTINCT FROM OLD.id OR NEW.schema_name IS DISTINCT FROM OLD.schema_name",
+        "NEW.row_id IS DISTINCT FROM OLD.row_id OR NEW.id IS DISTINCT FROM OLD.id OR NEW.schema_name IS DISTINCT FROM OLD.schema_name",
         "blob identity is immutable",
     ),
 ]
@@ -119,15 +120,16 @@ def schema_objects(schema):
     name = POSTGRES.table(schema)
     columns = [
         f"id {TEXT} NOT NULL PRIMARY KEY",
+        "ms_blob_row_id BIGINT NOT NULL UNIQUE",
         f"schema_name {TEXT} NOT NULL DEFAULT {_literal(schema.name)} "
         f"CHECK(schema_name={_literal(schema.name)})",
         "schema_version BIGINT NOT NULL DEFAULT 1 CHECK(schema_version=1)",
         "version BIGINT NOT NULL DEFAULT 1 CHECK(version>0)",
         *(column(n, spec) for n, spec in schema.fields.items()),
-        "FOREIGN KEY(id,schema_name,schema_version) REFERENCES ms_blobs(id,schema_name,schema_version) "
+        "FOREIGN KEY(ms_blob_row_id,id,schema_name,schema_version) REFERENCES ms_blobs(row_id,id,schema_name,schema_version) "
         "ON UPDATE RESTRICT ON DELETE RESTRICT",
     ]
-    immutable = ["id", "schema_name", "schema_version"] + [
+    immutable = ["ms_blob_row_id", "id", "schema_name", "schema_version"] + [
         n for n, spec in schema.fields.items() if spec.immutable
     ]
     predicate = " OR ".join(f"NEW.{q(n)} IS DISTINCT FROM OLD.{q(n)}" for n in immutable)
@@ -214,6 +216,22 @@ def inspect(tx, obj):
             AND t.tgisinternal ORDER BY con.conname COLLATE "C",t.tgtype""",
             (obj.name,),
         )
+        if obj.name == "ms_blobs":
+            identity = tx.sql("""SELECT s.relname, seq.seqincrement, seq.seqcycle, seq.seqcache,
+                       seq.seqmin, seq.seqmax, seq.seqstart
+                FROM pg_catalog.pg_class t
+                JOIN pg_catalog.pg_attribute a ON a.attrelid=t.oid
+                JOIN pg_catalog.pg_depend d ON d.refobjid=t.oid AND d.refobjsubid=a.attnum
+                    AND d.refclassid='pg_class'::regclass AND d.classid='pg_class'::regclass
+                    AND d.deptype='i'
+                JOIN pg_catalog.pg_class s ON s.oid=d.objid AND s.relnamespace=t.relnamespace
+                JOIN pg_catalog.pg_sequence seq ON seq.seqrelid=s.oid
+                WHERE t.relnamespace=current_schema()::regnamespace AND t.relname='ms_blobs'
+                AND a.attname='row_id' AND a.attidentity='a'""")
+            if identity != [{"relname": "ms_blobs_row_id_seq", "seqincrement": 1,
+                             "seqcycle": False, "seqcache": 1, "seqmin": 1,
+                             "seqmax": 9223372036854775807, "seqstart": 1}]:
+                raise SchemaConflictError("Missing or modified PostgreSQL registry identity")
         # Internal trigger OID-derived names are not stable across restore.
         for row in fk:
             row.pop("definition")
@@ -289,6 +307,18 @@ def create(tx, objects):
         )
 
 
+def check_format(tx):
+    names = namespace_objects(tx)
+    if not any(name.lower().startswith("ms_") for name in names):
+        return
+    if not {"ms_format", "ms_pg_layout"} <= names or tx.sql(
+        "SELECT singleton,version FROM ms_format"
+    ) != [{"singleton": 1, "version": FORMAT_VERSION}]:
+        raise SchemaConflictError("Unsupported or damaged catalog format. Expected format 2")
+    verify(tx, CORE)
+    verify_installed(tx, names)
+
+
 def install(schema, tx):
     if not isinstance(schema, BlobSchema):
         raise ValidationError("Expected a BlobSchema declaration")
@@ -299,14 +329,14 @@ def install(schema, tx):
         if any(n.lower().startswith("ms_") for n in names):
             raise SchemaConflictError("Reserved ms_ namespace already contains SQL objects")
         create(tx, CORE)
-        tx.sql("INSERT INTO ms_format VALUES(1,1)")
+        tx.sql("INSERT INTO ms_format VALUES(1,%s)", (FORMAT_VERSION,))
     else:
         if "ms_pg_layout" not in names:
             raise SchemaConflictError("Missing PostgreSQL layout registry")
         # Serialize concurrent schema installers without changing session settings.
         tx.sql("SELECT singleton FROM ms_format FOR UPDATE")
         verify(tx, CORE)
-        if tx.sql("SELECT singleton,version FROM ms_format") != [{"singleton": 1, "version": 1}]:
+        if tx.sql("SELECT singleton,version FROM ms_format") != [{"singleton": 1, "version": FORMAT_VERSION}]:
             raise SchemaConflictError("Unsupported or damaged catalog format")
     name = POSTGRES.table(schema)
     expected = schema_objects(schema)

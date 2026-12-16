@@ -104,7 +104,7 @@ def test_stale_delete_and_bookkeeping_guards(setup):
             "UPDATE ms_blobs SET state='publishing' WHERE id='one'",
             "UPDATE ms_blobs SET state='pending_delete' WHERE id='one'",
             "DELETE FROM ms_blobs WHERE id='one'",
-            "DELETE FROM ms_objects WHERE blob_id='one'",
+            "DELETE FROM ms_objects WHERE blob_row_id=(SELECT row_id FROM ms_blobs WHERE id='one')",
             f"DELETE FROM {q(setup[2].table_name)} WHERE id='one'",
         ]:
             with pytest.raises(ConstraintError):
@@ -176,6 +176,8 @@ def test_lost_commit_result_requires_reopen_and_exact_resolution(
                 tx.sql("CREATE TABLE app_atomic(note TEXT)")
                 tx.sql("INSERT INTO app_atomic VALUES('committed together')")
                 if operation == "publish":
+                    tx.sql("CREATE TABLE app_commit(ref INTEGER REFERENCES ms_blobs(row_id))")
+                    tx.sql("INSERT INTO app_commit SELECT row_id FROM ms_blobs WHERE id='one'")
                     store.publish("one", tx=tx)
                 else:
                     store.delete("one", expected_version=1, tx=tx)
@@ -190,6 +192,10 @@ def test_lost_commit_result_requires_reopen_and_exact_resolution(
             if committed
             else outcome == ("publishing" if operation == "publish" else "ready")
         )
+        if committed and operation == "publish":
+            assert store.catalog.sql("SELECT id FROM app_commit JOIN ms_blobs ON ref=row_id") == [
+                {"id": "one"}
+            ]
         assert (
             bool(store.catalog.sql("SELECT name FROM sqlite_master WHERE name='app_atomic'"))
             == committed

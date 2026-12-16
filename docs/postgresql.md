@@ -2,7 +2,7 @@
 
 [Documentation](README.md) / [User Guide](user-guide/README.md)
 
-The unreleased `add-postgresql-metadata-support` change adds opt-in PostgreSQL
+MeldStore supports opt-in PostgreSQL
 metadata, application SQL, resumable migrations, single-host coordinator binding,
 verified offline SQLite cutover and native whole-store recovery. Deployment
 qualification is deliberately limited to the versions and topology in the
@@ -122,9 +122,10 @@ the SQL foundation; coordinator binding and deployment acceptance remain open.
 
 ## Native catalog schema and SQL metadata foundation
 
-`catalog.install_schema(schema)` now installs PostgreSQL-native version-1
+`catalog.install_schema(schema)` now installs PostgreSQL-native format 2
 catalog tables and returns the actual SQL metadata table name. Applications may
-reference `ms_blobs(id)` through ordinary foreign keys and compose their SQL
+use `BIGINT REFERENCES ms_blobs(row_id)` for catalog-local relationships or
+`TEXT REFERENCES ms_blobs(id)` for portable IDs. Compose application SQL
 with installation in the same explicit transaction. Registration is idempotent
 for an identical declaration and rejects incompatible reuse or implicit evolution.
 

@@ -188,15 +188,16 @@ later live input has not changed. Callbacks/hooks must not emit external effects
 
 ## SQL layout and application coordination
 
-The stable `ms_blobs(id)` table is never rebuilt. Object descriptors keep their
+Metadata migrations preserve `ms_blobs(row_id)` and `ms_blobs(id)`. Object descriptors keep their
 original preparation schema version; current metadata schema version advances
 independently. Retrieval still verifies the original exact bytes with XXH3-128.
 
 The explicit extension adds `ms_metadata_layouts` (layout version 1),
-`ms_migrations`, and transient `ms_migration_steps`; base `ms_format` remains 1.
-Untouched S01/S02 metadata tables retain their original layout. Upgraded tables
+`ms_migrations`, and transient `ms_migration_steps`. The base catalog stays
+at format 2 throughout a metadata migration. Evolved tables
 contain the union of registered fields with version-conditional required checks:
-v2 requirements never invalidate a v1 row. Metadata's identity triple FK becomes
+v2 requirements never invalidate a v1 row. The metadata FK covering local key,
+public ID, schema and schema version becomes
 `NO ACTION DEFERRABLE INITIALLY DEFERRED` on update, so its schema version and the
 parent blob's version can change atomically; deletion remains restrictive.
 Library indexes become version-scoped partial indexes, named
@@ -239,8 +240,8 @@ dependency chain explicitly. MeldStore verifies restored child table definitions
 FK signatures, library objects, and foreign-key consistency; application data
 preservation and additional objects remain the hook author's responsibility.
 Hooks run only on initial upgrade, not normal resume. Hook errors roll back the
-upgrade. Prefer FKs to `ms_blobs(id)` plus joins for ordinary domain relationships;
-these need no hooks. Custom constraint redesign is a separate application
+upgrade. Ordinary relationships to `ms_blobs(row_id)` or `ms_blobs(id)`
+need no hooks. Custom constraint redesign is a separate application
 migration, not something inferred by MeldStore.
 
 ## Qualification limits

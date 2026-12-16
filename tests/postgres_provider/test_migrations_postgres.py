@@ -65,10 +65,10 @@ def setup(pg):
                     (id, old.name),
                 )
                 tx.sql(
-                    f'INSERT INTO "{old.table_name_for("postgres")}"(id,label,ok,at) VALUES(%s,%s,1,%s)',
-                    (id, id, "2026-01-01T00:00:00.000000Z"),
+                    f'INSERT INTO "{old.table_name_for("postgres")}"(ms_blob_row_id,id,label,ok,at) VALUES((SELECT row_id FROM ms_blobs WHERE id=%s),%s,%s,1,%s)',
+                    (id, id, id, "2026-01-01T00:00:00.000000Z"),
                 )
-                tx.sql("INSERT INTO ms_objects VALUES(%s,%s)", (id, id))
+                tx.sql("INSERT INTO ms_objects SELECT row_id,%s FROM ms_blobs WHERE id=%s", (id, id))
                 tx.sql("UPDATE ms_blobs SET state='ready' WHERE id=%s", (id,))
         yield store, old, new
 

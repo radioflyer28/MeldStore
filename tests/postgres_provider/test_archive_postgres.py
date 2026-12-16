@@ -15,24 +15,70 @@ from meldstore import (
     IntegrityError,
     PostgresArchiveTools,
     S3Storage,
+    SchemaConflictError,
     Store,
     ValidationError,
     restore_postgres_backup,
 )
+from tools.qualification.catalog_controls import create_control
 
 
 @pytest.fixture
-def tools_for(provider_environment):
+def archive_connection(provider_environment):
     container = os.environ.get('MELDSTORE_PG_CONTAINER')
     assert container, 'Native archive tests require the disposable PostgreSQL Docker lab'
 
-    def tools(dsn):
+    def connection(dsn):
         internal = provider_environment.driver.conninfo.make_conninfo(dsn, host='127.0.0.1', port=5432)
         env = ('PGHOST', 'PGPORT', 'PGUSER', 'PGPASSWORD', 'PGDATABASE', 'PGCONNECT_TIMEOUT')
         prefix = ('docker', 'exec', '-i', *(v for name in env for v in ('--env', name)), container)
-        return PostgresArchiveTools(internal, prefix=prefix)
+        return dict(internal=internal, prefix=prefix)
+
+    return connection
+
+
+@pytest.fixture
+def tools_for(archive_connection):
+    def tools(dsn):
+        options = archive_connection(dsn)
+        return PostgresArchiveTools(options["internal"], prefix=options["prefix"])
 
     return tools
+
+
+def test_released_format_one_archive(tmp_path, request, archive_connection, tools_for,
+                                     restore_database, restore_options):
+    dsn = request.getfixturevalue('database')
+    storage, options = request.getfixturevalue('remote')
+    create_control(tmp_path, postgres={
+        "dsn": dsn, "root": str(storage.root), "options": options,
+        **archive_connection(dsn),
+    })
+    archive = tmp_path / "archive"
+    manifest = json.loads((archive / "manifest.json").read_text(encoding="utf-8"))
+    # Version 2 describes the archive envelope, even with the old catalog.
+    assert manifest["version"] == 2 and manifest["catalog_backend"] == "postgresql"
+    assert (archive / "catalog.pgcustom").read_bytes().startswith(b"PGDMP")
+    with pytest.raises(SchemaConflictError, match="format"):
+        Catalog.connect_postgres(dsn, storage=storage)
+    destination = tmp_path / "refused"
+    with pytest.raises(IntegrityError, match="format"):
+        restore_postgres_backup(archive, restore_database, destination,
+                                tools=tools_for(restore_database),
+                                verify_application=lambda tx: True, **restore_options)
+    assert not destination.exists()
+    # A mislabeled envelope must not let an old dump touch the target.
+    manifest["catalog_format"] = 2
+    for i, entry in enumerate(manifest["objects"], start=1):
+        entry["row_id"] = i
+    (archive / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(IntegrityError, match="format"):
+        restore_postgres_backup(archive, restore_database, destination,
+                                tools=tools_for(restore_database),
+                                verify_application=lambda tx: True, **restore_options)
+    assert not destination.exists()
+    with Catalog.connect_postgres(restore_database) as db:
+        assert db.sql("SELECT to_regclass('ms_format') AS marker") == [{"marker": None}]
 
 
 @pytest.fixture
@@ -75,6 +121,8 @@ def archive_source(request):
                     "$$BEGIN IF NEW.label='' THEN RAISE EXCEPTION USING ERRCODE='23514',"
                     "MESSAGE='label required'; END IF; RETURN NEW; END$$")
         catalog.sql('CREATE TRIGGER app_guard BEFORE UPDATE ON app_links FOR EACH ROW EXECUTE FUNCTION app_guard_fn()')
+        catalog.sql('CREATE TABLE app_local(link BIGINT REFERENCES ms_blobs(row_id))')
+        catalog.sql('INSERT INTO app_local SELECT row_id FROM ms_blobs')
         catalog.sql('CREATE SCHEMA app_aux')
         catalog.sql('CREATE TABLE app_aux.settings(id BIGINT PRIMARY KEY,value TEXT NOT NULL)')
         catalog.sql("INSERT INTO app_aux.settings VALUES(1,'external schema data')")
@@ -90,10 +138,22 @@ def artifact(archive_source, tools_for, tmp_path):
     return path, manifest
 
 
+def test_restore_rejects_wrong_registry_pair(artifact, restore_database, restore_options,
+                                             tools_for, tmp_path):
+    path, manifest = artifact
+    assert manifest["objects"][0]["row_id"] == 1
+    manifest["objects"][0]["row_id"] = 101
+    (path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(IntegrityError, match="differs from archive manifest"):
+        restore_postgres_backup(path, restore_database, tmp_path / "wrong-pair",
+                                tools=tools_for(restore_database),
+                                verify_application=lambda tx: True, **restore_options)
+
+
 def test_native_archive_restores_whole_application_sql_and_payloads(
     archive_source, artifact, restore_database, restore_options, tools_for, tmp_path
 ):
-    store, _, _, _ = archive_source
+    store, _, _, schema = archive_source
     path, manifest = artifact
     assert manifest['catalog_backend'] == 'postgresql' and manifest['version'] == 2
     assert manifest['archive_format'] == 'custom'
@@ -109,6 +169,11 @@ def test_native_archive_restores_whole_application_sql_and_payloads(
         restored = Store(catalog, storage)
         assert restored.stat('one') == store.stat('one')
         assert restored.get('one') == b'archive bytes'
+        assert manifest["catalog_format"] == 2
+        sql = "SELECT row_id, id FROM app_local JOIN ms_blobs ON link=row_id"
+        assert catalog.sql(sql) == store.catalog.sql(sql) == [{"row_id": 1, "id": "one"}]
+        restored.put(b'next', handler='bytes', schema=schema, id='next', metadata={})
+        assert catalog.sql("SELECT row_id FROM ms_blobs WHERE id='next'")[0]["row_id"] > 1
         assert verify_application(catalog)
         with pytest.raises(ConstraintError):
             restored.delete('one', expected_version=1)
@@ -117,6 +182,15 @@ def test_native_archive_restores_whole_application_sql_and_payloads(
         with pytest.raises(ConstraintError):
             catalog.sql("INSERT INTO app_links VALUES('missing','label')")
     assert store.get('one') == b'archive bytes'
+
+
+def test_archive_refuses_unsafe_sequence(archive_source, tools_for, tmp_path):
+    store, dsn, _, _ = archive_source
+    store.catalog.sql("ALTER SEQUENCE ms_blobs_row_id_seq RESTART WITH 1")
+    with pytest.raises(IntegrityError, match="identity allocation"):
+        store.backup(tmp_path / "unsafe", application={"id": "example", "schema_revision": "1"},
+                     tools=tools_for(dsn))
+    assert not (tmp_path / "unsafe" / "manifest.json").exists()
 
 
 @pytest.mark.parametrize('unfinished', ['prepared', 'publishing', 'pending-delete'])

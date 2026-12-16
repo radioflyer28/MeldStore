@@ -105,6 +105,11 @@ def _descriptor_groups(ids, records):
         yield tuple(group)
 
 
+def registry_keys(ids, records):
+    """Keep missing positions for the caller's record-integrity checks."""
+    return tuple(records[i]["row_id"] if i in records else None for i in ids)
+
+
 def batches(tx, ids, records, *, installed):
     """Yield in-order ID groups and their bounded raw encoding rows."""
     if not installed:
@@ -118,7 +123,8 @@ def batches(tx, ids, records, *, installed):
             f"CASE WHEN {descriptor_size(tx)} <= {_BATCH_BYTES} "
             "THEN e.descriptor END AS descriptor "
             "FROM ms_encodings e JOIN ms_objects o ON e.token=o.token "
-            f"WHERE o.blob_id IN ({placeholders})", group
+            f"WHERE o.blob_row_id IN ({placeholders})",
+            registry_keys(group, records),
         )}
         yield group, rows
 

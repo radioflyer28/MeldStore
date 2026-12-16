@@ -44,10 +44,17 @@ Interval artifacts also include the [summary](interval-full-summary-2026-11-20.m
 [review smoke](interval-review-smoke-2026-11-20.json), and
 [source closeout](interval-source-closeout-2026-11-20.json).
 
-The representative record explicitly distinguishes the original 20.04 GB result
-from the still-pending corrected full-payload qualification. Completed interval
-metadata experiments do not close that gap. RustFS results do not qualify AWS,
-full-scale Linux or multiple coordinating hosts.
+The [December 15 rerun](representative-workloads-2026-12-15.json) passed all
+103 operations with 20.04 GB per adapter on format 1. RustFS results cover a
+single coordinating host. AWS and full-scale Linux remain unqualified.
+
+## Catalog identity
+
+- [Integer key study](../blob-key-study.md) and [results](blob-keys-2026-12-15.md)
+  using the historical format 1 baseline.
+- [Format 2 verification](../format-2-verification.md) and
+  [production layout comparison](catalog-formats-2026-12-15.md).
+  The format 1 workload result applies only to the older layout.
 
 Use the [Contributor Guide](../contributor-guide/README.md) for reproduction
 procedures. Preserve historical reports and checksum-bearing JSON bytes.

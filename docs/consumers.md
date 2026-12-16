@@ -26,7 +26,8 @@ Parquet table to the same collection. It requires the `numpy` and `arrow` extras
 Neither helper imports the cUAS example. Examples ship in the source
 distribution, not the installed library wheel.
 
-Application tables reference public `ms_blobs(id)` identities; schema-specific
+The dataset example resolves `ms_blobs(row_id)` during publication. Use
+`ms_blobs(id)` for portable text references. Schema-specific
 links use the table name returned by the schema declaration. Applications own
 their migrations and reference cleanup. Removing an application relationship and
 retiring a blob should be composed explicitly in the same transaction; the

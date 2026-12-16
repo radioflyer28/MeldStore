@@ -18,8 +18,8 @@ remains experimental.
 The test fabricates catalog references and never creates payload data. All measured
 metadata operations reject obstore payload calls. Exact application rows, strict
 interval results and explicit rollback outcomes are checked independently of SQL.
-These results do not qualify payload integrity or the pending corrected full
-20.04 GB representative workload rerun.
+The [December 15 representative workload](representative-workloads-verification.md)
+separately verified payload integrity at 20.04 GB.
 
 ## Verification on November 16, 2026
 
@@ -93,8 +93,8 @@ uv run --frozen --extra test --group postgres-test python tools/recover_interval
 uv run --frozen --extra test --group postgres-test python tools/qualify_intervals.py --resume-from .qualification/interval-full-v2-02-recovered/report.json --output .qualification/interval-full-v2-03 --seconds 21600 --keep-awake
 ```
 
-Tasks 4.2/4.3 are complete. The corrected full-payload 20.04 GB rerun, AWS, full-scale
-Linux and multi-host qualification remain pending. No release is implied.
+Tasks 4.2/4.3 are complete. AWS, full-scale Linux and multi-host qualification
+remain pending. No release is implied.
 Historical attempts and checkpoint verification follow below.
 
 ## Checkpoint amendment on November 18, 2026

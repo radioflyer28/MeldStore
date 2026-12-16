@@ -116,6 +116,6 @@ schema defaults or provider API changes follow from these measurements.
 
 The exact MeldDB pin remains `01e27441d7512f85663c8a86986429d62a69bff9`.
 The existing shared SQL/transaction contract suffices; no change to MeldDB or
-`meld-platform-specs` is needed. Full payload integrity, the corrected 20.04 GB
-rerun, Linux full-scale performance, AWS and multi-host coordination remain
-separate qualification work. This is completed metadata evidence, not a release.
+`meld-platform-specs` is needed. The separate [December 15 payload trial](representative-workloads-verification.md)
+passed at 20.04 GB. Full-scale Linux, AWS and multi-host coordination remain
+unqualified.

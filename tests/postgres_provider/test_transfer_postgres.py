@@ -14,6 +14,7 @@ from meldstore import (
     ConflictError,
     ConstraintError,
     Integer,
+    IntegrityError,
     LocalStorage,
     MetadataMigration,
     SQLTransferManifest,
@@ -87,6 +88,99 @@ def empty_database(dsn):
     with Catalog.connect_postgres(dsn) as catalog:
         assert catalog.sql("SELECT relname FROM pg_class WHERE relnamespace='public'::regnamespace",
                            write=False) == []
+
+
+def test_integer_remap_and_verified_cutover(source, manifest, request, s3_options, tmp_path):
+    from meldstore import S3Storage, transfer_sqlite_to_postgres
+
+    dsn = request.getfixturevalue("database")
+    store, schema = source
+    store.put(b"second", schema=schema, metadata={"label": "second"}, handler="bytes", id="two")
+    db = store.catalog
+    db.sql("CREATE TABLE app_local (n INTEGER PRIMARY KEY, ref INTEGER REFERENCES ms_blobs(row_id))")
+    db.sql("INSERT INTO app_local SELECT 1,row_id FROM ms_blobs WHERE id='one'")
+    db.sql("INSERT INTO app_local SELECT 2,row_id FROM ms_blobs WHERE id='two'")
+    db.sql("INSERT INTO app_local SELECT 3,row_id FROM ms_blobs WHERE id='one'")
+    db.sql("INSERT INTO app_local VALUES(4,NULL)")
+    before = db.sql("SELECT n,ref FROM app_local ORDER BY n")
+    mapping = TableTransfer("app_local", "app_local", {"n": Integer(), "ref": Integer()},
+                            blob_references={"ref": "ref"}, verification_columns=("n",))
+    plan = replace(manifest, source_objects={**manifest.source_objects, "app_local": "table"},
+                   target_objects={**manifest.target_objects, "app_local": "table",
+                                   "app_local_pkey": "index"},
+                   ddl=(*manifest.ddl, "CREATE TABLE app_local (n BIGINT PRIMARY KEY, "
+                        "ref BIGINT REFERENCES ms_blobs(row_id))"),
+                   tables=(*manifest.tables, mapping))
+    with pytest.raises(ValidationError, match="integer registry"):
+        preflight_sqlite_to_postgres(store, dsn, manifest=replace(
+            plan, tables=(*manifest.tables, replace(mapping, blob_references={}))))
+    # Swapped valid identities pass ordinary FK and count checks.
+    def swap(tx):
+        tx.sql("UPDATE app_local SET ref=3-ref WHERE n<3")
+        return True
+
+    with pytest.raises(IntegrityError, match="relationship"):
+        preflight_sqlite_to_postgres(store, dsn, manifest=replace(plan, verify=swap))
+    empty_database(dsn)
+    target = tmp_path / "integer-cutover"
+    result = transfer_sqlite_to_postgres(store, dsn, target, manifest=plan, **s3_options)
+    assert result["destination_ready"]
+    storage = S3Storage(coordination_directory=target, **s3_options)
+    with Catalog.connect_postgres(dsn, storage=storage) as catalog:
+        assert catalog.sql("SELECT n,ref FROM app_local ORDER BY n") != before
+        rows = catalog.sql("SELECT b.id FROM app_local a LEFT JOIN ms_blobs b ON b.row_id=a.ref ORDER BY n")
+        assert [r["id"] for r in rows] == ["one", "two", "one", None]
+        copy = Store(catalog, storage)
+        assert copy.get("one") == b"synthetic source bytes"
+        assert copy.get("two") == b"second"
+        copy.put(b"next", schema=schema, metadata={"label": "third"}, handler="bytes", id="three")
+    assert db.sql("SELECT n,ref FROM app_local ORDER BY n") == before
+
+
+def test_preflight_explicit_composite_and_schema_links(source, manifest, request):
+    dsn = request.getfixturevalue("database")
+    store, schema = source
+    db = store.catalog
+    constraints = (
+        f"record TEXT REFERENCES {schema.table_name}(id), "
+        "FOREIGN KEY(ref,public_id,kind,revision) "
+        "REFERENCES ms_blobs(row_id,id,schema_name,schema_version)"
+    )
+    db.sql("CREATE TABLE pairs(ref INTEGER,public_id TEXT,kind TEXT,revision INTEGER,"
+           + constraints + ")")
+    db.sql("INSERT INTO pairs SELECT row_id,id,schema_name,schema_version,id FROM ms_blobs")
+    mapping = TableTransfer(
+        "pairs", "pairs", {"ref": Integer(), "public_id": Text(), "kind": Text(),
+                           "revision": Integer(), "record": Text()},
+        blob_references={"ref": "ref"}, verification_columns=("record",),
+    )
+    plan = replace(
+        manifest, source_objects={**manifest.source_objects, "pairs": "table"},
+        target_objects={**manifest.target_objects, "pairs": "table"},
+        ddl=(*manifest.ddl, "CREATE TABLE pairs(ref BIGINT,public_id TEXT,kind TEXT,"
+             "revision BIGINT," + constraints + ")"), tables=(*manifest.tables, mapping),
+    )
+    preflight_sqlite_to_postgres(store, dsn, manifest=plan)
+    with pytest.raises(ValidationError, match="foreign keys"):
+        preflight_sqlite_to_postgres(store, dsn, manifest=replace(
+            plan, ddl=(*manifest.ddl, "CREATE TABLE pairs(ref BIGINT,public_id TEXT,"
+                       "kind TEXT,revision BIGINT,record TEXT)")))
+    # Every column still references the right target, but separate constraints
+    # would let a local key and public identity point at different blobs.
+    split = plan.ddl[-1].replace(
+        "FOREIGN KEY(ref,public_id,kind,revision) "
+        "REFERENCES ms_blobs(row_id,id,schema_name,schema_version)",
+        "FOREIGN KEY(ref) REFERENCES ms_blobs(row_id), "
+        "FOREIGN KEY(public_id,kind,revision) REFERENCES ms_blobs(id,schema_name,schema_version)",
+    )
+    with pytest.raises(ValidationError, match="foreign keys"):
+        preflight_sqlite_to_postgres(store, dsn, manifest=replace(
+            plan, ddl=(*manifest.ddl, split)))
+    db.sql("DROP TABLE pairs")
+    db.sql("CREATE TABLE pairs(ref INTEGER REFERENCES ms_blobs)")
+    with pytest.raises(ValidationError, match="explicitly"):
+        preflight_sqlite_to_postgres(store, dsn, manifest=plan)
+    empty_database(dsn)
 
 
 def test_preflight_complete_application_schema_rolls_back(source, manifest, request):

@@ -7,7 +7,9 @@ and recovery procedures.
 
 ## First workflow
 
-1. [Install the GitHub prerelease with uv](../../README.md#install-the-prerelease).
+1. For format 2, [set up a development checkout](../contributor-guide/README.md)
+   with fresh storage. The [GitHub prerelease](../../README.md#install-the-prerelease)
+   uses format 1 and requires its own catalog.
 2. [Declare scalar metadata](../contracts.md#schema-declarations), then
    [import and retrieve a file](../local-files.md#import-and-retrieve).
 3. [Export a persistent copy](../file-export.md).

@@ -3,6 +3,19 @@
 Generic blob storage with relational metadata, built around MeldDB, obstore,
 and XXH3-128 verification.
 
+**Breaking change on the development branch.** Start with a fresh format 2
+catalog and storage location. This code refuses format 1 catalogs and backups.
+Keep the [matching release](docs/catalog-controls.md) for isolated old copies.
+There is no upgrade or downgrade path.
+
+Public blob IDs remain strings. Supply your own or let MeldStore generate a UUID.
+For local SQL relationships use [explicit integer keys](docs/contracts.md)
+as shown in the [dataset example](examples/dataset_catalog.py). Use
+`REFERENCES ms_blobs(id)` for portable text IDs. Always name the column.
+
+See [format 2 qualification](docs/format-2-verification.md) and the
+[production layout comparison](docs/evidence/catalog-formats-2026-12-15.md).
+
 Status: S01-S09, including S06a, implemented and verified on Windows/Linux.
 Version `0.1.0rc3` is the current published GitHub prerelease; it is not a PyPI release.
 See [0.1.0rc3 release notes](docs/prerelease-0.1.0rc3.md) for PostgreSQL metadata and recovery.
@@ -44,6 +57,9 @@ fresh installation requires Git. Optional extras are `parquet` (pandas), `arrow`
 ## Install the prerelease
 
 Python 3.12+, uv, Git, and a patched SQLite runtime are required (see above).
+The GitHub prerelease uses format 1. Use a separate directory for the
+[development checkout](#development) and its format 2 examples.
+
 In your Python project:
 
 ```console
@@ -110,4 +126,4 @@ illustrative sketches in the MVP specification are not an API reference.
 MeldStore is licensed under [Apache-2.0](LICENSE). Dependencies retain their own
 licenses. The pinned MeldDB dependency is also Apache-2.0, approved separately
 by its owner. Dependency distribution remains a release gate; see the [checklist](docs/release.md).
-The owner approved the `0.1.0rc2` GitHub prerelease; PyPI publication remains separate.
+See the [changelog](CHANGELOG.md) for release history. PyPI publication remains separate.

@@ -111,7 +111,7 @@ def _entries(connection, storage_id, max_entries):
         encodings.verify(tx)
     elif any(name in objects for name in encodings.DDL):
         raise IntegrityError("Partial encoding extension")
-    if tx.sql("SELECT * FROM ms_format") != [{"singleton": 1, "version": 1}] or tx.sql(
+    if tx.sql("SELECT * FROM ms_format") != [{"singleton": 1, "version": installation.FORMAT_VERSION}] or tx.sql(
         "SELECT version FROM ms_payload_format"
     ) != [{"version": 1}]:
         raise IntegrityError("Unsupported catalog format")
@@ -135,7 +135,7 @@ def _entries(connection, storage_id, max_entries):
         raise ValidationError("S06 backup supports exactly one logical storage root")
     if tx.sql("SELECT 1 FROM ms_objects o JOIN ms_gc g ON o.token=g.token LIMIT 1"):
         raise IntegrityError("Live object is also queued for cleanup")
-    if tx.sql("""SELECT 1 FROM ms_blobs b JOIN ms_objects o ON o.blob_id=b.id
+    if tx.sql("""SELECT 1 FROM ms_blobs b JOIN ms_objects o ON o.blob_row_id=b.row_id
         JOIN ms_prepared p ON p.token=o.token WHERE p.schema_name!=b.schema_name
         OR p.schema_version>b.schema_version LIMIT 1"""):
         raise IntegrityError("Prepared object belongs to a different schema")
@@ -164,14 +164,14 @@ def _entries(connection, storage_id, max_entries):
         installation._verify(objects, {name: sql})
         if tx.sql(
             f"""SELECT 1 FROM ms_blobs b LEFT JOIN {quote_identifier(schema.table_name)} m
-            ON b.id=m.id WHERE b.schema_name=? AND
+            ON b.row_id=m.ms_blob_row_id AND b.id=m.id WHERE b.schema_name=? AND
             (m.id IS NULL OR m.schema_version!=b.schema_version) LIMIT 1""",
             (schema.name,),
         ):
             raise IntegrityError("Blob metadata is missing or inconsistent")
     entries = tx.sql(
         """SELECT b.id,p.token,p.storage_id,p.object_key,p.byte_size,p.digest
-        FROM ms_blobs b LEFT JOIN ms_objects o ON o.blob_id=b.id
+        FROM ms_blobs b LEFT JOIN ms_objects o ON o.blob_row_id=b.row_id
         LEFT JOIN ms_prepared p ON p.token=o.token ORDER BY b.id LIMIT ?""",
         (max_entries + 1,),
     )
@@ -296,6 +296,7 @@ def backup(store, destination, *, application, max_entries=10000, tools=None):
     manifest = {
         "format": "meldstore-backup",
         "version": 1,
+        "catalog_format": installation.FORMAT_VERSION,
         "hash_algorithm": "xxh3_128",
         "created_at": datetime.now(timezone.utc)
         .isoformat(timespec="microseconds")
@@ -327,7 +328,12 @@ def _manifest(source, max_entries):
 
     try:
         value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=distinct)
+        if not isinstance(value, dict) or type(value.get("catalog_format")) is not int or (
+            value["catalog_format"] != installation.FORMAT_VERSION
+        ):
+            raise IntegrityError("Unsupported backup catalog format. Expected format 2")
         if set(value) != {
+            "catalog_format",
             "format",
             "version",
             "hash_algorithm",

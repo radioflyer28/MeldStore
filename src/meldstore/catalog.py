@@ -16,6 +16,7 @@ from .errors import (
     ConstraintError,
     MeldStoreError,
     RollbackError,
+    SchemaConflictError,
     TransactionError,
     TransactionOutcomeError,
     ValidationError,
@@ -195,6 +196,31 @@ class Transaction:
             raise
 
 
+def _check_sqlite_format(path, timeout):
+    """Reject an incompatible registry before either adapter can change its journal."""
+    from .backup import _Query
+    from .installation import CORE, FORMAT_VERSION, _verify, verify_installed
+
+    if not Path(path).is_file():
+        return
+    db = sqlite3.connect(Path(path).as_uri() + "?mode=ro", uri=True, timeout=timeout)
+    try:
+        db.execute("BEGIN")
+        objects = dict(db.execute(
+            "SELECT name,sql FROM sqlite_schema WHERE lower(substr(name,1,3))='ms_'"
+        ))
+        if not objects:
+            return
+        if objects.get("ms_format") != CORE["ms_format"] or db.execute(
+            "SELECT singleton,version FROM ms_format"
+        ).fetchall() != [(1, FORMAT_VERSION)]:
+            raise SchemaConflictError("Unsupported or damaged catalog format. Expected format 2")
+        _verify(objects, CORE)
+        verify_installed(_Query(db), objects)
+    finally:
+        db.close()
+
+
 class Catalog:
     """Owns one connection. Opening does not install a schema or create managed tables."""
 
@@ -250,6 +276,8 @@ class Catalog:
         self.adapter = adapter
         self._timeout = timeout
         try:
+            if self.path is not None:
+                _check_sqlite_format(self.path, timeout)
             if self.path is not None and adapter == "sqlite":
                 # Journal mode is a file property. Use only public driver APIs;
                 # the direct adapter owns its independent setup policy.
@@ -333,6 +361,10 @@ class Catalog:
         catalog._connection = connection
         catalog._postgres_binding = None
         try:
+            from .postgres_schema import check_format
+
+            with catalog.transaction(write=False) as tx:
+                check_format(tx)
             if storage is not None:
                 catalog.bind_postgres_storage(storage, maintenance=maintenance)
         except BaseException as exc:

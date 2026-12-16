@@ -67,3 +67,8 @@ as the reader's entry point and preserve existing topic URLs.
 
 The [implementation-plan follow-ups](../implementation-plan.md#representative-postgresql-workloads-and-next-steps)
 are the current roadmap entry point; earlier slice sections are delivery history.
+
+## Catalog compatibility
+
+Use [historical controls](../catalog-controls.md) to test rejection of format 1.
+See the [format 2 evidence](../format-2-verification.md) for current coverage.
