@@ -17,6 +17,11 @@
   deployment scope and [measured trade-offs](docs/evidence/catalog-formats-2026-12-15.md).
 - [Compare integer and text blob keys](docs/evidence/blob-keys-2026-12-15.md)
   on SQLite and PostgreSQL 17. That study used the historical format 1 baseline.
+- Expand repository agent guidance with project structure, validation and shared
+  contract responsibilities; add scoped documentation-maintenance rules.
+- Organize documentation into User Guide, API Reference and Contributor Guide,
+  with separate historical-plan and verification-evidence indexes. Existing topic
+  links remain valid. Start at the [documentation index](docs/README.md).
 
 ## 0.1.0rc3 — GitHub prerelease (2026-11-12)
 

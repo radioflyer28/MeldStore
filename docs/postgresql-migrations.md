@@ -1,5 +1,7 @@
 # PostgreSQL metadata migrations
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 Task 2.3 implements the SQL migration path behind the existing `Store.migrate`
 and `Store.migration_status` APIs. PostgreSQL Store construction remains gated on
 task 2.4's persistent coordinator/storage binding. Qualification here uses a

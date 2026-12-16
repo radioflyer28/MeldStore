@@ -1,5 +1,7 @@
 # Versioned format handlers (S05)
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 MeldStore stores whole immutable objects, not cached computations. Applications
 explicitly select a handler allowed by their generic `BlobSchema`; no domain
 entities, SQL relationships, or database calls belong in handlers.

@@ -1,5 +1,7 @@
 # Release preparation
 
+[Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
+
 Publication checkpoint, November 12, 2026: the owner approved and published
 [v0.1.0rc3](https://github.com/radioflyer28/MeldStore/releases/tag/v0.1.0rc3)
 at commit 5318f1fa05980c3af859115fef7c4a56e21d20ad. The tag and both downloaded

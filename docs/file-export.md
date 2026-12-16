@@ -1,5 +1,7 @@
 # Copy files into and out of MeldStore
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 `import_file` copies an existing file into the store without re-encoding it.
 `export_file` copies a ready blob's exact stored bytes to a persistent local file:
 

@@ -1,5 +1,7 @@
 # SQLite settings, concurrency, and tuning
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 Both catalog adapters expose the same live-catalog policy through independent
 public seams. The MeldDB adapter passes file journal selection to `melddb.open`
 and validates `sqlite_runtime()`; the direct adapter configures and verifies the

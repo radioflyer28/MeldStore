@@ -1,5 +1,7 @@
 # Offline backup, restore, and local transfer (S06)
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 **Catalog format 2 only.** A complete manifest records `catalog_format`
 separately from the archive envelope version. Restore refuses older artifacts.
 Keep their matching release and original files. A same-backend restore

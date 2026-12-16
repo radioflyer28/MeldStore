@@ -1,5 +1,7 @@
 # Lifecycle and recovery (S04)
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 S04 adds restricted retirement, durable cleanup jobs, explicit reconciliation,
 uncertain-outcome inspection, and cross-process maintenance exclusion. All
 metadata relationships remain ordinary SQL. No caching, graph/document APIs,

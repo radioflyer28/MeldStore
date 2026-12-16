@@ -1,5 +1,7 @@
 # Metadata queries, edits, and evolution (S03)
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 These are implemented APIs, extending the [S01 contracts](contracts.md) and
 [local-file workflow](local-files.md). Both MeldDB and sqlite3 adapters use the
 same ordinary SQLite tables. No document/graph API or payload I/O is involved.

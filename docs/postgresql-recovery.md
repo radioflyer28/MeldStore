@@ -1,5 +1,7 @@
 # PostgreSQL whole-store backup and operator-assisted restore
 
+[Documentation](README.md) / [User Guide](user-guide/README.md)
+
 **Catalog format 2 only.** Archive envelope version 2 alone does not identify
 the catalog layout. Require `catalog_format: 2` and a successful structural
 check of the restored registry and its owned identity sequence. Restore

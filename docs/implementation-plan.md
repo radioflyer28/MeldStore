@@ -1,5 +1,7 @@
 # MeldStore MVP implementation plan
 
+[Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
+
 Development update (2026-12-15). New catalogs use [format 2](contracts.md).
 Create fresh storage and review application foreign keys. Retain format 1
 only as a [test control](catalog-controls.md).
