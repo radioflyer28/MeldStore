@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.2.0rc1 — release candidate (unpublished)
+### 0.2.0rc1 — release candidate
 
 - [Read the candidate notes](docs/user-guide/prerelease-0.2.0rc1.md) before
   creating a new format 2 store. Keep old catalogs with their matching release.
