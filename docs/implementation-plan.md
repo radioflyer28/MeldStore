@@ -389,6 +389,7 @@ The existing shared contract covers exact provider qualification. Keep meld-plat
 
 The [full format 2 trial](evidence/format-2-workload-2026-12-16.md) passed
 all 103 operations on Windows with this provider. Keep the earlier format 1
-results and interval metadata experiments separate. For future trials, retain
-a sanitized reason when a Docker volume sample fails. Future releases require
+results and interval metadata experiments separate. The development harness now
+[records sanitized Docker probe failures](representative-workloads.md#docker-volume-sampling).
+The original failed trial's cause remains unknown. Future releases require
 separate publication approval.

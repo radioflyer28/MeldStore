@@ -39,6 +39,54 @@ def probe_timeout(deadline):
     return min(DOCKER_TIMEOUT, remaining)
 
 
+class VolumeProbeError(ResourceLimit):
+    """Only fixed labels and numbers may reach the console or evidence."""
+
+    def __init__(self, service, probe, attempt, reason, exit_code=None):
+        self.diagnostic = dict(service=service, probe=probe, attempt=attempt,
+                               reason=reason, exit_code=exit_code)
+        detail = 'command deadline exceeded' if reason == 'timeout' else reason
+        super().__init__(f'Service volume sampling failed ({service} {probe}, '
+                         f'attempt {attempt}, exit {exit_code}): {detail}')
+
+
+def record_probe_failure(report, error):
+    # Docker teardown may raise while handling the original probe exception.
+    for cause in (error, error.__context__):
+        if isinstance(cause, VolumeProbeError):
+            report['volume_probe_failure'] = cause.diagnostic
+            break
+
+
+def _probe_volume(service, container, path, probe, deadline, attempt=1):
+    flag = '-sk' if probe == 'du' else '-Pk'
+    try:
+        result = docker_run('exec', container, probe, flag, path, check=False,
+                            timeout=probe_timeout(deadline))
+    except ResourceLimit:
+        raise VolumeProbeError(service, probe, attempt, 'timeout') from None
+    except OSError:
+        raise VolumeProbeError(service, probe, attempt, 'launch_failed') from None
+    except UnicodeError:
+        raise VolumeProbeError(service, probe, attempt, 'invalid_output') from None
+    if result.returncode:
+        lines = result.stderr.strip().splitlines()
+        if probe == 'du' and result.returncode == 1 and lines and all(
+                line.startswith("du: cannot access '" + path + '/')
+                and line.endswith('No such file or directory') for line in lines):
+            return None  # Only disappearing files qualify for a bounded retry.
+        reason = 'permission_denied' if 'permission denied' in result.stderr.lower() else 'command_failed'
+        raise VolumeProbeError(service, probe, attempt, reason, result.returncode)
+    try:
+        fields = result.stdout.strip().splitlines()[-1].split()
+        value = int(fields[0 if probe == 'du' else 3])
+        if value < 0:
+            raise ValueError
+    except (ValueError, IndexError):
+        raise VolumeProbeError(service, probe, attempt, 'invalid_output', 0) from None
+    return value * 1024
+
+
 class Services:
     def __init__(self, root, token, *, request_timeout_seconds=60, deadline=None):
         if not math.isfinite(request_timeout_seconds) or request_timeout_seconds <= 0:
@@ -49,7 +97,7 @@ class Services:
         self.pg = 'meldstore-workload-' + token
         self.rust = Lab(owner_label=f'{OWNER_LABEL}={token}', command_timeout=DOCKER_TIMEOUT)
         self.rust.name = 'meldstore-s07-' + token
-        self.max_volume_bytes = 0
+        self.max_volume_bytes = None
         self.volume_samples_unavailable = 0
         self.password = secrets.token_hex(24)
 
@@ -142,21 +190,20 @@ class Services:
         prefix = ('docker', 'exec', '-i', *(v for name in names for v in ('--env', name)), self.pg)
         return PostgresArchiveTools(internal, prefix=prefix)
 
+    def _volumes(self):
+        return (('postgres', self.pg, '/var/lib/postgresql/data'),
+                ('rustfs', self.rust.name, '/data'))
+
     def free_bytes(self, *, deadline=None):
         if deadline is None:
             deadline = time.monotonic() + DOCKER_TIMEOUT
         # Query the mounted volumes, not overlay or host-drive free space.
-        values = []
-        for container, path in ((self.pg, '/var/lib/postgresql/data'), (self.rust.name, '/data')):
-            lines = docker('exec', container, 'df', '-Pk', path,
-                           timeout=probe_timeout(deadline)).splitlines()
-            values.append(int(lines[-1].split()[3]) * 1024)
-        return min(values)
+        return min(_probe_volume(*volume, 'df', deadline) for volume in self._volumes())
 
     def check_reserve(self, reserve, deadline):
         sample = self.volume_bytes(deadline=deadline)
         if sample is not None:
-            self.max_volume_bytes = max(self.max_volume_bytes, sample)
+            self.max_volume_bytes = max(self.max_volume_bytes or 0, sample)
         if self.free_bytes(deadline=deadline) < reserve:
             raise ResourceLimit('Docker volume disk reserve exhausted')
 
@@ -164,22 +211,15 @@ class Services:
         if deadline is None:
             deadline = time.monotonic() + DOCKER_TIMEOUT
         total = 0
-        for container, path in ((self.pg, '/var/lib/postgresql/data'), (self.rust.name, '/data')):
-            for attempt in range(3):
-                result = docker_run('exec', container, 'du', '-sk', path, check=False,
-                                    timeout=probe_timeout(deadline))
-                if result.returncode == 0:
-                    total += int(result.stdout.split()[0]) * 1024
+        for volume in self._volumes():
+            for attempt in range(1, 4):
+                size = _probe_volume(*volume, 'du', deadline, attempt)
+                if size is not None:
+                    total += size
                     break
-                lines = result.stderr.strip().splitlines()
-                transient = result.returncode == 1 and lines and all(
-                    line.startswith("du: cannot access '" + path + '/')
-                    and line.endswith('No such file or directory') for line in lines)
-                if not transient:
-                    raise RuntimeError('Service volume sampling failed')
-                if attempt == 2:
+                if attempt == 3:
                     self.volume_samples_unavailable += 1
-                    return None  # Never report a partial traversal as zero or a complete sample.
+                    return None
                 time.sleep(.02)
         return total
 

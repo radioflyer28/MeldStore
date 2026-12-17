@@ -73,7 +73,7 @@ def main(argv=None):
     from tools.qualification.evidence import complete_report, provenance, summary, write_report
     from tools.qualification.execution import ExecutionGuard
     from tools.qualification.runner import variant
-    from tools.qualification.services import Services
+    from tools.qualification.services import Services, record_probe_failure
     report = {'version': 1, 'status': 'incomplete', 'profile': profile.name,
               'representative_qualified': False, 'adapters': {}, 'limits': limits}
     report_path = root / 'report.json'
@@ -118,6 +118,11 @@ def main(argv=None):
                             pass
                         process.join(timeout=.25)
                     if process.exitcode:
+                        partial = root / adapter / 'report.json'
+                        if partial.is_file():
+                            result = json.loads(partial.read_text(encoding='utf-8'))
+                            if result.get('status') == 'failed':
+                                report['adapters'][adapter] = result
                         raise RuntimeError('Adapter qualification failed: ' + adapter)
                 finally:
                     if process.is_alive():
@@ -142,6 +147,7 @@ def main(argv=None):
         report['status'] = 'failed'
         report['representative_qualified'] = False
         report['error_type'] = type(exc).__name__
+        record_probe_failure(report, exc)
         if 'guard' in locals():
             report['execution'] = guard.evidence()
         write_report(report_path, report)

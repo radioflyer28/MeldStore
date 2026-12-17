@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Retain [Docker volume probe diagnostics](docs/representative-workloads.md#docker-volume-sampling)
+  in failed workload reports without exposing paths, credentials or raw Docker output.
 - Update installation instructions and record the verified GitHub release assets.
 
 ## [0.2.0rc1](https://github.com/radioflyer28/MeldStore/releases/tag/v0.2.0rc1) — GitHub prerelease (2026-12-17)

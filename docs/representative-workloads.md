@@ -136,11 +136,32 @@ committing a summary; no paths, credentials, private identities or payloads belo
 in public artifacts. Full-scale qualification is limited to the host actually run.
 
 
-Service volume usage is sampled separately with mounted-volume `du`; disappearing
-service temporary files invalidate that sample, not the workload. The sampler
-retries a bounded three times, records unavailable samples with their reason,
-and fails on permission or other unexpected errors. `docker stats` supplies a
-separate end-of-variant service memory/CPU snapshot, not a service peak claim.
+### Docker volume sampling
+
+The runner uses `du` for usage and `df` for free space. When every error
+reports a disappearing file under the sampled directory, `du` gets up to
+three attempts. If all three fail this way, the runner records an unavailable
+sample and still checks the free-space reserve. Without a complete sample,
+`sampled_service_volume_bytes` is null. A partial traversal never counts.
+
+Other probe failures stop qualification. Check `volume_probe_failure` in
+`report.json` for a supervisor or preflight failure. For a failed adapter,
+look under `adapters.<adapter>.volume_probe_failure` or in that adapter's
+own report. If Docker cleanup also fails, the report retains the original
+probe diagnostic alongside the final error type.
+The diagnostic records the service, probe, attempt number,
+exit code (null without a result) and a fixed reason. Raw output, container
+names and paths are excluded.
+
+- For `permission_denied`, check access to the mounted volume.
+- For `launch_failed` or `command_failed`, check Docker availability and the
+  service state. For `invalid_output`, check the image's `du` or `df` output.
+- For `timeout`, check the command and remaining workload budgets.
+
+After a failed probe, the adapter skips the final `docker stats` snapshot
+to preserve the original error. Otherwise this snapshot measures service
+memory and CPU at the end of the variant.
+
 Service-volume high-water counters can carry earlier observations across adapter
 processes. Interpret their maximum as a shared-lab high-water observation, not
 as isolated per-adapter disk usage; local variant disk measurements are separate.
