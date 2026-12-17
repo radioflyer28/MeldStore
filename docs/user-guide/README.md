@@ -7,7 +7,7 @@ and recovery procedures.
 
 ## First workflow
 
-1. For format 2, [install the 0.2.0rc1 candidate](prerelease-0.2.0rc1.md)
+1. For format 2, [install the 0.2.0rc1 prerelease](prerelease-0.2.0rc1.md)
    or [set up a checkout](../contributor-guide/README.md) with fresh storage.
    Keep format 1 catalogs separate with [0.1.0rc3](../prerelease-0.1.0rc3.md).
 2. [Declare scalar metadata](../contracts.md#schema-declarations), then

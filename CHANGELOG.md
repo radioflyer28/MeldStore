@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### 0.2.0rc1 — release candidate
+- Update installation instructions and record the verified GitHub release assets.
+
+## [0.2.0rc1](https://github.com/radioflyer28/MeldStore/releases/tag/v0.2.0rc1) — GitHub prerelease (2026-12-17)
 
 - [Read the candidate notes](docs/user-guide/prerelease-0.2.0rc1.md) before
   creating a new format 2 store. Keep old catalogs with their matching release.

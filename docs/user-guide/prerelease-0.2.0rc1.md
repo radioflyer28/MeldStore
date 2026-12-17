@@ -1,9 +1,9 @@
-# MeldStore 0.2.0rc1 release candidate
+# MeldStore 0.2.0rc1 GitHub prerelease
 
 [Documentation](../README.md) / [Release preparation](../release.md)
 
 **Breaking change for existing catalogs.** Start with a new format 2 catalog
-and an empty storage location. This candidate refuses format 1 catalogs and
+and an empty storage location. This release refuses format 1 catalogs and
 backups. There is no in-place upgrade, downgrade or format 1 restore.
 
 ## Recreate selected data from format 1
@@ -41,25 +41,30 @@ This procedure does not preserve catalog history.
   This includes the PostgreSQL JSON loader correction. MeldStore validates
   its own SQL tables. See the [provider checks](../evidence/melddb-postgresql-hardening-2026-12-16.md).
 
-## Try the candidate
+## Install from GitHub
 
-This candidate is prepared for a GitHub prerelease. It has not been published.
+Published December 17, 2026 as [v0.2.0rc1](https://github.com/radioflyer28/MeldStore/releases/tag/v0.2.0rc1).
 Use Python 3.12+, uv, Git and a [qualified SQLite runtime](../sqlite.md).
-With the wheel in the root of a disposable uv project, run
+In a fresh uv project, choose one installation command.
+
+For the core library, run
 
 ```console
-uv add ./meldstore-0.2.0rc1-py3-none-any.whl
-uv run python -c "from importlib.metadata import version; print(version('meldstore'))"
+uv add "meldstore @ https://github.com/radioflyer28/MeldStore/releases/download/v0.2.0rc1/meldstore-0.2.0rc1-py3-none-any.whl"
 ```
 
-Use `uv add "./meldstore-0.2.0rc1-py3-none-any.whl[postgres]"` for
-[PostgreSQL metadata](../postgresql.md). The wheel retains the exact public
-MeldDB Git dependency. Other dependencies use version ranges. A new uv
-project may select newer versions than the qualification environment.
-Keep your application's lockfile to reproduce its resolution. A fresh
-install needs access to GitHub. MeldStore and MeldDB use Apache-2.0.
-A source distribution is also prepared as
-`meldstore-0.2.0rc1.tar.gz`.
+For [PostgreSQL metadata](../postgresql.md), run
+
+```console
+uv add "meldstore[postgres] @ https://github.com/radioflyer28/MeldStore/releases/download/v0.2.0rc1/meldstore-0.2.0rc1-py3-none-any.whl"
+```
+
+Verify the installed version with
+`uv run python -c "from importlib.metadata import version; print(version('meldstore'))"`.
+The wheel pins MeldDB to a public Git commit. A fresh installation needs
+GitHub access. Other dependencies use version ranges, so keep the project's
+lockfile to reproduce its environment. Both projects use Apache-2.0.
+See the [wheel, source archive and checksums](../release.md#published-v020rc1).
 
 ## Tested scope
 
