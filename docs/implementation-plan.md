@@ -385,7 +385,8 @@ PostgreSQL JSON loader fix and managed structural inspection. MeldStore still
 validates its own SQL catalog. See the [provider verification record](evidence/melddb-postgresql-hardening-2026-12-16.md).
 The existing shared contract covers exact provider qualification. Keep meld-platform-specs local-only.
 
-Repeat the full synthetic payload trial with format 2 and the selected provider
-before making new scale claims. Keep this trial separate from the earlier
-format 1 results and the interval metadata runs. Release and publication
+The [full format 2 trial](evidence/format-2-workload-2026-12-16.md) passed
+all 103 operations on Windows with this provider. Keep the earlier format 1
+results and interval metadata experiments separate. For future trials, retain
+a sanitized reason when a Docker volume sample fails. Release and publication
 remain separately authorized.
