@@ -117,19 +117,17 @@ def main(argv=None):
                         except (FileNotFoundError, ProcessLookupError):
                             pass
                         process.join(timeout=.25)
-                    if process.exitcode:
-                        partial = root / adapter / 'report.json'
-                        if partial.is_file():
-                            result = json.loads(partial.read_text(encoding='utf-8'))
-                            if result.get('status') == 'failed':
-                                report['adapters'][adapter] = result
+                    partial = root / adapter / 'report.json'
+                    if partial.is_file():
+                        result = json.loads(partial.read_text(encoding='utf-8'))
+                        if result.get('status') == 'failed' or not process.exitcode:
+                            report['adapters'][adapter] = result
+                    if process.exitcode or report['adapters'].get(adapter, {}).get('status') != 'passed':
                         raise RuntimeError('Adapter qualification failed: ' + adapter)
                 finally:
                     if process.is_alive():
                         process.terminate()
                     process.join(timeout=10)
-                result = json.loads((root / adapter / 'report.json').read_text(encoding='utf-8'))
-                report['adapters'][adapter] = result
                 write_report(report_path, report)
                 print(f'{adapter}: passed.', flush=True)
             guard.check()

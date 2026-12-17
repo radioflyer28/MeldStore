@@ -64,7 +64,7 @@ Verify the installed version with
 The wheel pins MeldDB to a public Git commit. A fresh installation needs
 GitHub access. Other dependencies use version ranges, so keep the project's
 lockfile to reproduce its environment. Both projects use Apache-2.0.
-See the [wheel, source archive and checksums](../release.md#published-v020rc1).
+See the [wheel, source archive and checksums](../evidence/release-0.2.0rc1-2026-12-17.md).
 
 ## Tested scope
 

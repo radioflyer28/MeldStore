@@ -62,7 +62,7 @@ uv add "meldstore @ https://github.com/radioflyer28/MeldStore/releases/download/
 ```
 
 See the [release notes](docs/user-guide/prerelease-0.2.0rc1.md) for PostgreSQL
-installation and [artifact checksums](docs/release.md#published-v020rc1).
+installation and [artifact checksums](docs/evidence/release-0.2.0rc1-2026-12-17.md).
 Use [0.1.0rc3](docs/prerelease-0.1.0rc3.md) in a separate project for existing
 format 1 catalogs.
 

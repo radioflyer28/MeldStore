@@ -67,6 +67,11 @@ def variant(adapter, root, manifest, services, limits):
 
     monitor = threading.Thread(target=sample, daemon=True)
     monitor.start()
+
+    def stop_sampler():
+        stop.set()
+        monitor.join(timeout=max(0, budget.deadline - time.monotonic()))
+
     try:
         with services.database() if adapter == 'postgres' else nullcontext(None) as dsn:
             config = {'adapter': adapter, 'dsn': dsn, 'catalog': work / 'catalog.sqlite',
@@ -87,8 +92,7 @@ def variant(adapter, root, manifest, services, limits):
         # Run object cleanup within the process monitored by the supervisor.
         services.clear_payloads()
         # A final in-flight probe must finish before the adapter can pass.
-        stop.set()
-        monitor.join(timeout=max(0, budget.deadline - time.monotonic()))
+        stop_sampler()
         budget.check()
         report['status'] = 'passed'
     except BaseException as exc:
@@ -97,8 +101,8 @@ def variant(adapter, root, manifest, services, limits):
         record_probe_failure(report, exc)
         raise
     finally:
-        stop.set()
-        monitor.join(timeout=10)
+        if not stop.is_set() or monitor.is_alive():
+            stop_sampler()
         report['peak_rss_bytes'] = peak_rss()
         report['sampled_service_volume_bytes'] = services.max_volume_bytes
         report['service_disk_unavailable_samples'] = services.volume_samples_unavailable
@@ -106,11 +110,12 @@ def variant(adapter, root, manifest, services, limits):
             'Files disappeared during live volume traversal' if services.volume_samples_unavailable else None)
         report['call_count_scope'] = (
             'Wrapped public APIs only; missing counts are unmeasured, not zero or wire round trips')
-        if failures and isinstance(failures[0], VolumeProbeError):
-            report.setdefault('volume_probe_failure', failures[0].diagnostic)
-        if 'volume_probe_failure' in report:
+        if failures:
+            record_probe_failure(report, failures[0])
+        if report['status'] == 'failed':
             # A second Docker failure collecting stats must not hide the original.
             report['service_resource_snapshot'] = None
+            report['service_resource_snapshot_unavailable_reason'] = 'Skipped after adapter failure'
         else:
             report['service_resource_snapshot'] = services.resource_snapshot()
         report['sampled_disk_bytes'] = max([footprint(work), *samples])

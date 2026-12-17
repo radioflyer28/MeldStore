@@ -52,14 +52,36 @@ class VolumeProbeError(ResourceLimit):
 
 def record_probe_failure(report, error):
     # Docker teardown may raise while handling the original probe exception.
-    for cause in (error, error.__context__):
-        if isinstance(cause, VolumeProbeError):
-            report['volume_probe_failure'] = cause.diagnostic
-            break
+    seen = set()
+    while error is not None and id(error) not in seen:
+        if isinstance(error, VolumeProbeError):
+            report.setdefault('volume_probe_failure', error.diagnostic)
+            return
+        seen.add(id(error))
+        error = error.__context__
+
+
+def _volume_kib(output, probe, path):
+    lines = output.strip().splitlines()
+    if probe == 'du':
+        row, = lines
+        size, directory = row.split()
+        if directory != path or not size.isdecimal():
+            raise ValueError
+        return int(size)
+
+    header, row = lines
+    if header.split()[:2] != ['Filesystem', '1024-blocks']:
+        raise ValueError
+    _, total, used, available, capacity, mount = row.split()
+    if (mount != path or not capacity.endswith('%')
+            or not all(value.isdecimal() for value in (total, used, available, capacity[:-1]))):
+        raise ValueError
+    return int(available)
 
 
 def _probe_volume(service, container, path, probe, deadline, attempt=1):
-    flag = '-sk' if probe == 'du' else '-Pk'
+    flag = {'du': '-sk', 'df': '-Pk'}[probe]
     try:
         result = docker_run('exec', container, probe, flag, path, check=False,
                             timeout=probe_timeout(deadline))
@@ -78,11 +100,8 @@ def _probe_volume(service, container, path, probe, deadline, attempt=1):
         reason = 'permission_denied' if 'permission denied' in result.stderr.lower() else 'command_failed'
         raise VolumeProbeError(service, probe, attempt, reason, result.returncode)
     try:
-        fields = result.stdout.strip().splitlines()[-1].split()
-        value = int(fields[0 if probe == 'du' else 3])
-        if value < 0:
-            raise ValueError
-    except (ValueError, IndexError):
+        value = _volume_kib(result.stdout, probe, path)
+    except ValueError:
         raise VolumeProbeError(service, probe, attempt, 'invalid_output', 0) from None
     return value * 1024
 

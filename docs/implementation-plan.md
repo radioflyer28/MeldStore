@@ -5,7 +5,7 @@
 Current release (2026-12-17). [v0.2.0rc1](https://github.com/radioflyer28/MeldStore/releases/tag/v0.2.0rc1)
 uses [format 2](contracts.md) and pins MeldDB at `4eebe57`. Create fresh storage
 and review application foreign keys. See [release notes](user-guide/prerelease-0.2.0rc1.md)
-for format 1 data recreation and [publication verification](release.md#published-v020rc1)
+for format 1 data recreation and [publication verification](evidence/release-0.2.0rc1-2026-12-17.md)
 for the approved artifacts.
 
 Historical checkpoint (2026-11-14). S01-S09 are complete. PostgreSQL metadata and

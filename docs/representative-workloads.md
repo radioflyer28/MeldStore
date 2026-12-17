@@ -155,10 +155,11 @@ names and paths are excluded.
 
 - For `permission_denied`, check access to the mounted volume.
 - For `launch_failed` or `command_failed`, check Docker availability and the
-  service state. For `invalid_output`, check the image's `du` or `df` output.
+  service state. For `invalid_output`, check the reported directory, mount
+  and KiB units in the image's `du` or `df` output.
 - For `timeout`, check the command and remaining workload budgets.
 
-After a failed probe, the adapter skips the final `docker stats` snapshot
+After a failed workload, the adapter skips the final `docker stats` snapshot
 to preserve the original error. Otherwise this snapshot measures service
 memory and CPU at the end of the variant.
 
