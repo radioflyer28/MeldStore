@@ -3,6 +3,27 @@ include LICENSE
 include CHANGELOG.md
 recursive-include examples *.py
 recursive-include docs *.md
+recursive-include openspec/specs *.md
+recursive-include openspec/changes/archive *.md
+# Only reviewed, published evidence belongs in the source archive.
+include docs/evidence/batch-find-2026-11-14.json
+include docs/evidence/batch-find-checks-2026-11-14.json
+include docs/evidence/blob-keys-2026-12-15/report.json
+include docs/evidence/blob-keys-2026-12-15/summary.json
+include docs/evidence/blob-keys-2026-12-15/verification.json
+include docs/evidence/catalog-formats-2026-12-15.json
+include docs/evidence/interval-checkpoint-smoke-2026-11-18.json
+include docs/evidence/interval-full-2026-11-20.json
+include docs/evidence/interval-full-aggregates-2026-11-20.json
+include docs/evidence/interval-full-verification-2026-11-20.json
+include docs/evidence/interval-review-smoke-2026-11-20.json
+include docs/evidence/interval-smoke-2026-11-16.json
+include docs/evidence/interval-source-closeout-2026-11-20.json
+include docs/evidence/representative-corpus-2026-11-13.json
+include docs/evidence/representative-source-closeout-2026-11-13.json
+include docs/evidence/representative-workloads-2026-11-13.json
+include docs/evidence/representative-workloads-2026-12-15.json
+include docs/evidence/representative-workloads-2026-12-16.json
 recursive-include tools *.py
 recursive-include tests/postgres_provider *.py
 global-exclude *.pgcustom

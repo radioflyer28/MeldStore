@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Explain how to use MeldStore and its pinned MeldDB dependency together.
+- Include linked evidence reports and OpenSpec pages in source builds and
+  point package metadata to the documentation index.
+
 - Retain [Docker volume probe diagnostics](docs/representative-workloads.md#docker-volume-sampling)
   in failed workload reports without exposing paths, credentials or raw Docker output.
 - Update installation instructions and record the verified GitHub release assets.

@@ -11,8 +11,8 @@ if `store.put()` kept the same signature.
 
 The interval fixture already uses numeric primary keys for interval rows.
 The repeated value of interest is their blob foreign key. See
-[the proposal](proposal.md), [SQL contract](../../../docs/contracts.md)
-and [interval results](../../../docs/interval-query-results.md).
+[the proposal](proposal.md), [SQL contract](../../../../docs/contracts.md)
+and [interval results](../../../../docs/interval-query-results.md).
 
 ## Goals / Non-Goals
 

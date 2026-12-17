@@ -59,11 +59,22 @@ For [PostgreSQL metadata](../postgresql.md), run
 uv add "meldstore[postgres] @ https://github.com/radioflyer28/MeldStore/releases/download/v0.2.0rc1/meldstore-0.2.0rc1-py3-none-any.whl"
 ```
 
-Verify the installed version with
-`uv run python -c "from importlib.metadata import version; print(version('meldstore'))"`.
-The wheel pins MeldDB to a public Git commit. A fresh installation needs
-GitHub access. Other dependencies use version ranges, so keep the project's
-lockfile to reproduce its environment. Both projects use Apache-2.0.
+## Using MeldDB with MeldStore
+
+Either command installs both libraries. Check the versions in the same project.
+
+```console
+uv run python -c "from importlib.metadata import version; print(version('meldstore'), version('melddb'))"
+```
+
+Expect `0.2.0rc1 0.1.0rc1`. You can import `melddb` directly. Keep the
+[Git dependency](https://github.com/radioflyer28/melddb/commit/4eebe57bcb0e3c64669c32917fd79eef608976ad)
+that MeldStore installs. The [standalone MeldDB prerelease](https://github.com/radioflyer28/melddb/releases/tag/v0.1.0rc1)
+has identical library code, but adding its wheel to this project would give
+uv two different sources for MeldDB. Use a separate project to test that wheel.
+
+Fresh installs require GitHub access. Other dependencies use version ranges,
+so keep your application's lockfile. Both projects use Apache-2.0.
 See the [wheel, source archive and checksums](../evidence/release-0.2.0rc1-2026-12-17.md).
 
 ## Tested scope

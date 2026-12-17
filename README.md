@@ -47,8 +47,12 @@ participant on a single host.
 On September 16, 2026, S07 acceptance was amended to permit a real Docker-local
 RustFS or Garage S3-compatible service. This does not establish AWS S3 support:
 AWS-specific qualification is deferred and remains unpassed.
-Fresh installations require Git because MeldStore pins MeldDB to a public
-Git commit. The checkout uses `uv.lock`. Wheel installs resolve other
+
+Install MeldStore alone. It pulls the qualified MeldDB revision from GitHub,
+so a fresh installation needs Git. See [using both packages](docs/user-guide/prerelease-0.2.0rc1.md#using-melddb-with-meldstore)
+for details on the standalone prerelease.
+
+The checkout uses `uv.lock`. Wheel installs resolve other
 dependencies from version ranges. Optional extras are `parquet` (pandas), `arrow`,
 `polars`, `numpy`, and `blosc2`; the PostgreSQL adapter uses `postgres`. Narwhals was evaluated but is not required.
 
