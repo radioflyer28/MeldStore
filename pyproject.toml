@@ -18,7 +18,7 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/radioflyer28/MeldStore"
-Documentation = "https://github.com/radioflyer28/MeldStore/blob/main/README.md"
+Documentation = "https://github.com/radioflyer28/MeldStore/blob/main/docs/README.md"
 Issues = "https://github.com/radioflyer28/MeldStore/issues"
 
 [project.optional-dependencies]

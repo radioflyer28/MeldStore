@@ -7,7 +7,7 @@
 See the [publication record and checksums](evidence/release-0.2.0rc1-2026-12-17.md)
 for the verified GitHub assets and their source revision.
 
-## Prepare 0.2.0rc1
+## Rebuild 0.2.0rc1
 
 For a local rebuild, use the tagged source. Rebuilt artifacts may have different hashes.
 Read the [format 2 release notes](user-guide/prerelease-0.2.0rc1.md) before
@@ -36,6 +36,15 @@ the candidate revision, including Windows and Linux on Python 3.12–3.14.
 For future releases, follow the [final checkpoint](#final-release-checkpoint)
 and obtain separate publication approval. PyPI requires a separate dependency
 distribution decision.
+
+## Check source documentation before the next release
+
+Extract the new source archive and follow the [evidence index](evidence/README.md)
+and [history links](history/README.md). Check that the linked reports and OpenSpec
+pages are present. List each reviewed public JSON report in `MANIFEST.in`.
+Keep local runs and payloads out of the archive. The published 0.2.0rc1 source
+archive predates these additions. Use the [tagged checkout](https://github.com/radioflyer28/MeldStore/tree/v0.2.0rc1)
+for its complete evidence.
 
 ## Previous GitHub release
 
