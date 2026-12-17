@@ -6,6 +6,10 @@ Evidence is scoped to its recorded revision, runtime, data size and deployment.
 A passing historical report does not qualify changed code or a different backend.
 These are validation records, separate from usage guides and proposed plans.
 
+## Published artifacts
+
+- [v0.2.0rc1 publication verification and checksums](release-0.2.0rc1-2026-12-17.md)
+
 ## MVP milestones
 
 | Record | Scope |

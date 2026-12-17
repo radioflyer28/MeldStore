@@ -13,8 +13,9 @@ For local SQL relationships use [explicit integer keys](docs/contracts.md)
 as shown in the [dataset example](examples/dataset_catalog.py). Use
 `REFERENCES ms_blobs(id)` for portable text IDs. Always name the column.
 
-The [0.2.0rc1 candidate](docs/user-guide/prerelease-0.2.0rc1.md) is in preparation.
-The latest published [GitHub prerelease](docs/prerelease-0.1.0rc3.md) uses format 1.
+[MeldStore v0.2.0rc1](https://github.com/radioflyer28/MeldStore/releases/tag/v0.2.0rc1)
+is the current GitHub prerelease. Read the [release notes](docs/user-guide/prerelease-0.2.0rc1.md)
+before recreating data from a format 1 store.
 See the [full format 2 trial](docs/evidence/format-2-workload-2026-12-16.md) for
 deployment limits and the [layout comparison](docs/evidence/catalog-formats-2026-12-15.md)
 for measured trade-offs.
@@ -54,17 +55,16 @@ dependencies from version ranges. Optional extras are `parquet` (pandas), `arrow
 ## Install the prerelease
 
 Python 3.12+, uv, Git, and a patched SQLite runtime are required (see above).
-For the unpublished format 2 candidate, place a locally built wheel in your
-uv project directory and run
+In a fresh uv project, install the format 2 wheel from GitHub.
 
 ```console
-uv add ./meldstore-0.2.0rc1-py3-none-any.whl
+uv add "meldstore @ https://github.com/radioflyer28/MeldStore/releases/download/v0.2.0rc1/meldstore-0.2.0rc1-py3-none-any.whl"
 ```
 
-To build the wheel from source, follow the [candidate checklist](docs/release.md#prepare-020rc1).
-See the [candidate notes](docs/user-guide/prerelease-0.2.0rc1.md) for optional
-PostgreSQL support. Use [0.1.0rc3](docs/prerelease-0.1.0rc3.md) in a separate
-project for existing format 1 catalogs.
+See the [release notes](docs/user-guide/prerelease-0.2.0rc1.md) for PostgreSQL
+installation and [artifact checksums](docs/evidence/release-0.2.0rc1-2026-12-17.md).
+Use [0.1.0rc3](docs/prerelease-0.1.0rc3.md) in a separate project for existing
+format 1 catalogs.
 
 ## Local file workflow
 

@@ -2,11 +2,13 @@
 
 [Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
 
-Development update (2026-12-15). New catalogs use [format 2](contracts.md).
-Create fresh storage and review application foreign keys. Retain format 1
-only as a [test control](catalog-controls.md).
+Current release (2026-12-17). [v0.2.0rc1](https://github.com/radioflyer28/MeldStore/releases/tag/v0.2.0rc1)
+uses [format 2](contracts.md) and pins MeldDB at `4eebe57`. Create fresh storage
+and review application foreign keys. See [release notes](user-guide/prerelease-0.2.0rc1.md)
+for format 1 data recreation and [publication verification](evidence/release-0.2.0rc1-2026-12-17.md)
+for the approved artifacts.
 
-Release checkpoint (2026-11-14). S01-S09 are complete. PostgreSQL metadata and
+Historical checkpoint (2026-11-14). S01-S09 are complete. PostgreSQL metadata and
 its provider prerequisites are implemented, synced and archived. GitHub prerelease
 [v0.1.0rc3](https://github.com/radioflyer28/MeldStore/releases/tag/v0.1.0rc3)
 includes opt-in PostgreSQL 17 metadata with pinned RustFS and one persistent
@@ -380,13 +382,14 @@ Remaining follow-ups from the measured workload:
    retries. Full-scale Linux, AWS and multi-host coordination remain separate
    qualification work; smaller Linux tests do not satisfy those gates.
 
-The development checkout now pins MeldDB at `4eebe57`, which includes the
+MeldStore v0.2.0rc1 pins MeldDB at `4eebe57`, which includes the
 PostgreSQL JSON loader fix and managed structural inspection. MeldStore still
 validates its own SQL catalog. See the [provider verification record](evidence/melddb-postgresql-hardening-2026-12-16.md).
 The existing shared contract covers exact provider qualification. Keep meld-platform-specs local-only.
 
 The [full format 2 trial](evidence/format-2-workload-2026-12-16.md) passed
 all 103 operations on Windows with this provider. Keep the earlier format 1
-results and interval metadata experiments separate. For future trials, retain
-a sanitized reason when a Docker volume sample fails. Release and publication
-remain separately authorized.
+results and interval metadata experiments separate. The development harness now
+[records sanitized Docker probe failures](representative-workloads.md#docker-volume-sampling).
+The original failed trial's cause remains unknown. Future releases require
+separate publication approval.

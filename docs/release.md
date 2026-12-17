@@ -2,9 +2,15 @@
 
 [Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
 
+## Published v0.2.0rc1
+
+See the [publication record and checksums](evidence/release-0.2.0rc1-2026-12-17.md)
+for the verified GitHub assets and their source revision.
+
 ## Prepare 0.2.0rc1
 
-Read the [format 2 candidate notes](user-guide/prerelease-0.2.0rc1.md) before
+For a local rebuild, use the tagged source. Rebuilt artifacts may have different hashes.
+Read the [format 2 release notes](user-guide/prerelease-0.2.0rc1.md) before
 testing. Use a clean checkout with full Git history, including the release
 writer and historical study commits. Follow the [contributor setup](contributor-guide/README.md)
 for prerequisites. Use a fresh artifact directory for this version.
@@ -27,10 +33,9 @@ directory. Check both distributions for private files and verify the
 MeldDB pin in the installed metadata. Confirm all eight CI jobs pass on
 the candidate revision, including Windows and Linux on Python 3.12–3.14.
 
-Keep the proposed GitHub tag `v0.2.0rc1` and both assets unpublished until
-the [final checkpoint](#final-release-checkpoint) is complete and the owner
-approves publication. Retain the exact Git dependency for GitHub. PyPI
-requires a separate dependency distribution decision.
+For future releases, follow the [final checkpoint](#final-release-checkpoint)
+and obtain separate publication approval. PyPI requires a separate dependency
+distribution decision.
 
 ## Previous GitHub release
 
@@ -152,5 +157,5 @@ silently implied by the release-candidate version bump.
    Only then tag or publish; verify the published artifacts afterward.
 
 Future candidates remain unreleased until their own verification and publication
-approval gates are satisfied. This candidate's GitHub approval does not authorize
-an index release or establish unrestricted production support.
+approval gates are satisfied. GitHub approval covers only the specified
+release and assets. Index publication requires separate approval.
