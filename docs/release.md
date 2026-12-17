@@ -2,15 +2,47 @@
 
 [Documentation](README.md) / [Contributor Guide](contributor-guide/README.md)
 
+## Prepare 0.2.0rc1
+
+Read the [format 2 candidate notes](user-guide/prerelease-0.2.0rc1.md) before
+testing. Use a clean checkout with full Git history, including the release
+writer and historical study commits. Follow the [contributor setup](contributor-guide/README.md)
+for prerequisites. Use a fresh artifact directory for this version.
+
+```console
+uv sync --frozen --all-extras
+uv run --no-sync python -m tools.qualification.study_environment
+uv run --no-sync pytest -q -rs
+uv run --no-sync ruff check .
+uv run --no-sync python tools/postgres_lab.py --with-rustfs
+uv run --no-sync python tools/s3_lab.py
+uv build --out-dir dist/0.2.0rc1
+uv run --no-sync python tools/package_smoke.py --dist-dir dist/0.2.0rc1
+uv run --no-sync python tools/package_smoke.py --dist-dir dist/0.2.0rc1 --formats --postgres
+```
+
+Run the service checks with disposable loopback Docker resources. Record
+the source commit, SHA-256 and size of each artifact outside the build
+directory. Check both distributions for private files and verify the
+MeldDB pin in the installed metadata. Confirm all eight CI jobs pass on
+the candidate revision, including Windows and Linux on Python 3.12–3.14.
+
+Keep the proposed GitHub tag `v0.2.0rc1` and both assets unpublished until
+the [final checkpoint](#final-release-checkpoint) is complete and the owner
+approves publication. Retain the exact Git dependency for GitHub. PyPI
+requires a separate dependency distribution decision.
+
+## Previous GitHub release
+
 Publication checkpoint, November 12, 2026: the owner approved and published
 [v0.1.0rc3](https://github.com/radioflyer28/MeldStore/releases/tag/v0.1.0rc3)
 at commit 5318f1fa05980c3af859115fef7c4a56e21d20ad. The tag and both downloaded
 artifacts matched the approved source and hashes. The preparation records below
 retain their historical candidate status. No PyPI release was made.
 
-## 0.1.0rc3 candidate closeout (2026-11-12)
+## Historical 0.1.0rc3 candidate closeout (2026-11-12)
 
-The current checkout prepares unpublished 0.1.0rc3 with opt-in PostgreSQL metadata,
+The November checkout prepared 0.1.0rc3 with opt-in PostgreSQL metadata,
 cutover and whole-store recovery. See [candidate notes](prerelease-0.1.0rc3.md) and
 [qualification](postgresql-verification.md). Retain the exact MeldDB Git dependency
 and GitHub-only artifact channel. Validate all eight MeldStore CI jobs (including
@@ -48,7 +80,7 @@ authorized. The checklist below remains applicable to future releases.
   and the adopted public contracts.
 - S09 also includes the requested persistent, verified [file export](file-export.md).
   Move semantics remain deferred.
-- The current dependency is an exact Git commit. Git is needed for a fresh
+- The 0.1.0rc2 dependency was an exact Git commit. Git is needed for a fresh
   installation; local/URL artifact installation is distinct from index release.
 - GitHub tag/prerelease publication is approved for this candidate only.
   Passing CI does not authorize any additional publication.

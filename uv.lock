@@ -239,7 +239,7 @@ source = { git = "https://github.com/radioflyer28/melddb.git?rev=4eebe57bcb0e3c6
 
 [[package]]
 name = "meldstore"
-version = "0.1.0rc3"
+version = "0.2.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "melddb" },

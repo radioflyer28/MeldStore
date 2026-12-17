@@ -3,7 +3,7 @@
 Generic blob storage with relational metadata, built around MeldDB, obstore,
 and XXH3-128 verification.
 
-**Breaking change on the development branch.** Start with a fresh format 2
+**Breaking change in 0.2.0rc1.** Start with a fresh format 2
 catalog and storage location. This code refuses format 1 catalogs and backups.
 Keep the [matching release](docs/catalog-controls.md) for isolated old copies.
 There is no upgrade or downgrade path.
@@ -13,15 +13,11 @@ For local SQL relationships use [explicit integer keys](docs/contracts.md)
 as shown in the [dataset example](examples/dataset_catalog.py). Use
 `REFERENCES ms_blobs(id)` for portable text IDs. Always name the column.
 
-See [format 2 qualification](docs/format-2-verification.md) and the
-[production layout comparison](docs/evidence/catalog-formats-2026-12-15.md).
-
-Status: S01-S09, including S06a, implemented and verified on Windows/Linux.
-Version `0.1.0rc3` is the current published GitHub prerelease; it is not a PyPI release.
-See [0.1.0rc3 release notes](docs/prerelease-0.1.0rc3.md) for PostgreSQL metadata and recovery.
-S07 qualifies pinned RustFS. S08 passed 100-file, 16.37 GB local and RustFS
-workloads. See the verification records for measured limits rather than assuming
-unrestricted production readiness.
+The [0.2.0rc1 candidate](docs/user-guide/prerelease-0.2.0rc1.md) is in preparation.
+The latest published [GitHub prerelease](docs/prerelease-0.1.0rc3.md) uses format 1.
+See the [full format 2 trial](docs/evidence/format-2-workload-2026-12-16.md) for
+deployment limits and the [layout comparison](docs/evidence/catalog-formats-2026-12-15.md)
+for measured trade-offs.
 
 MeldStore stores immutable local or S3-compatible payloads with user-defined
 SQL metadata schemas. Applications own their domain tables and relationships.
@@ -50,25 +46,25 @@ participant on a single host.
 On September 16, 2026, S07 acceptance was amended to permit a real Docker-local
 RustFS or Garage S3-compatible service. This does not establish AWS S3 support:
 AWS-specific qualification is deferred and remains unpassed.
-Runtime dependencies are locked. MeldDB is pinned to a public source commit;
-fresh installation requires Git. Optional extras are `parquet` (pandas), `arrow`,
+Fresh installations require Git because MeldStore pins MeldDB to a public
+Git commit. The checkout uses `uv.lock`. Wheel installs resolve other
+dependencies from version ranges. Optional extras are `parquet` (pandas), `arrow`,
 `polars`, `numpy`, and `blosc2`; the PostgreSQL adapter uses `postgres`. Narwhals was evaluated but is not required.
 
 ## Install the prerelease
 
 Python 3.12+, uv, Git, and a patched SQLite runtime are required (see above).
-The GitHub prerelease uses format 1. Use a separate directory for the
-[development checkout](#development) and its format 2 examples.
-
-In your Python project:
+For the unpublished format 2 candidate, place a locally built wheel in your
+uv project directory and run
 
 ```console
-uv add "meldstore @ https://github.com/radioflyer28/MeldStore/releases/download/v0.1.0rc3/meldstore-0.1.0rc3-py3-none-any.whl"
+uv add ./meldstore-0.2.0rc1-py3-none-any.whl
 ```
 
-For optional formats, use `meldstore[parquet,numpy,blosc2,polars,arrow]` before
-the `@` in that requirement. The wheel installs the exact tested MeldDB Git
-revision automatically; do not substitute an unrelated index package.
+To build the wheel from source, follow the [candidate checklist](docs/release.md#prepare-020rc1).
+See the [candidate notes](docs/user-guide/prerelease-0.2.0rc1.md) for optional
+PostgreSQL support. Use [0.1.0rc3](docs/prerelease-0.1.0rc3.md) in a separate
+project for existing format 1 catalogs.
 
 ## Local file workflow
 
