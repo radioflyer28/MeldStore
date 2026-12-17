@@ -59,6 +59,16 @@ boundaries check limits; the supervisor monitors process memory and runtime.
 Service disk is checked at two-second intervals. The runner retains partial
 reports on failure. No existing destination is adopted or overwritten.
 
+To reproduce the [December 16 format 2 trial](evidence/format-2-workload-2026-12-16.md),
+use a fresh output directory and allow up to six hours. Keep the host powered
+and the lid open. `--keep-awake` prevents idle sleep only. After interruption,
+start a new run in a fresh directory. Only the metadata interval harness
+supports checkpoints.
+
+```powershell
+uv run --frozen --extra test --extra arrow --extra postgres --group postgres-test python tools/qualify_representative.py --profile representative --keep-awake --seconds 21600 --request-timeout-seconds 300 --output .qualification/format2-reproduction
+```
+
 To clean Docker resources after interruption, use the original output directory:
 
 ```powershell

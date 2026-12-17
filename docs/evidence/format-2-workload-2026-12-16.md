@@ -4,7 +4,7 @@
 
 **All 103 operations passed** in 10,184.6 seconds (2 h 49 min 45 s).
 This qualifies the measured single-host Windows 11 deployment with PostgreSQL
-17.11 and RustFS 1.0.0-rc.6. The [machine-readable results](representative-workloads-2026-12-16.json)
+17.11 and S3-compatible RustFS 1.0.0-rc.6. The [machine-readable results](representative-workloads-2026-12-16.json)
 include query plans, client measurements, operation details and service pins.
 
 ## Inputs and scope
@@ -33,6 +33,30 @@ Times are seconds. Totals include checks outside the individually timed phases.
 | MeldDB SQLite | 35 | 3,660.2 | 384.0 | 288.2 | 827.2 | 724.4 |
 | MeldDB PostgreSQL | 33 | 2,310.2 | 374.9 | 282.2 | 909.5 | N/A |
 
+| Catalog | Peak client RSS (MB) | Sampled local disk (GB) | Sampled service volumes (GB) |
+| --- | ---: | ---: | ---: |
+| Direct SQLite | 463.1 | 20.72 | 67.61 |
+| MeldDB SQLite | 463.4 | 20.72 | 89.59 |
+| MeldDB PostgreSQL | 83.4 | 20.34 | 89.71 |
+
+The table uses decimal units. RSS is the adapter process's lifetime peak.
+Local samples covered staging, catalog and archive files, excluding the
+source corpus. Nominal sampling intervals were 250 ms for local disk and
+two seconds for shared Docker volumes. Volume totals include earlier phases.
+Service memory was outside the client measurements.
+
+Samples can miss short peaks. For example, direct SQLite's aggregate RSS
+sampled every 50 ms reached 138.0 MB with two clients and only 51.3 MB with
+four. Each of those four clients separately peaked near 44 MB. The aggregate
+samples cannot establish how peak memory scales with client count.
+
+Both SQLite adapters used the start or end index for interval lookups.
+PostgreSQL plans included index and bitmap scans for narrow windows and
+parallel sequential scans for wider windows. Each interval case and each
+concurrent client completed five warm-ups followed by 100 successful timed
+reads. The concurrent p50 and p95 values measure `Store.find()` in seconds.
+The success, conflict and error counters describe metadata edits.
+
 All three adapters completed the query and batch matrices, 1/2/4-client
 runs, rollback and uncertain publication recovery, interrupted migration
 and backup, full restore, and rejection of corrupt and occupied destinations.
@@ -56,13 +80,8 @@ and matched the expected public IDs, lengths and hashes. The PostgreSQL
 archive recorded 100 distinct positive local integer keys. The report's
 XXH3-128 digest is `31ee781f1d9593b928ff9a66a30db0d8`.
 
-Use a fresh destination and keep the host powered and open. A failed full
-run requires a new invocation. The interval checkpoint mechanism applies
-only to the metadata harness.
-
-```powershell
-uv run --frozen --extra test --extra arrow --extra postgres --group postgres-test python tools/qualify_representative.py --profile representative --keep-awake --seconds 21600 --request-timeout-seconds 300 --output .qualification/format2-reproduction
-```
+The [full workflow guide](../representative-workloads.md#full-workflow-and-resource-preflight)
+includes the settings used for this trial.
 
 This run covers a single coordinating host and loopback services. AWS,
 multiple hosts and full-scale Linux remain unqualified. Differences from the
